@@ -1,0 +1,136 @@
+/* ═══════════════════════════════════════════════════════
+   LAYERED — cart-panel.js
+   Renders the cart dropdown (items, countdown to the
+   kitchen's cutoff, total) and wires the cart button.
+═══════════════════════════════════════════════════════ */
+
+let cartCountdownInterval = null;
+
+/* parseTimeToday()/getCartCutoff() live in cart.js — shared with checkout.js */
+
+function updateCartCountdown() {
+  const countdownEl = document.getElementById('cartCountdown');
+  const titleEl      = document.getElementById('cartTimerTitle');
+  const subEl        = document.getElementById('cartTimerSub');
+  const cutoff        = getCartCutoff();
+
+  if (cartCountdownInterval) clearInterval(cartCountdownInterval);
+  if (!cutoff) return;
+
+  const cutoffLabel = cutoff.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+  const tick = () => {
+    const diff = cutoff - new Date();
+
+    if (diff <= 0) {
+      countdownEl.textContent = '00:00';
+      titleEl.textContent = 'The Kitchen Is Closed';
+      subEl.textContent = 'Orders placed now ship the day after tomorrow.';
+      clearInterval(cartCountdownInterval);
+      return;
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+    const ss = String(totalSeconds % 60).padStart(2, '0');
+    countdownEl.textContent = `${mm}:${ss}`;
+    titleEl.textContent = 'The Kitchen Closes Soon!';
+    subEl.textContent = `Order by ${cutoffLabel} tonight for tomorrow's delivery.`;
+  };
+
+  tick();
+  cartCountdownInterval = setInterval(tick, 1000);
+}
+
+function renderCartPanel() {
+  const items    = getCartItems();
+  const count    = getCartCount();
+  const list     = document.getElementById('cartItems');
+  const empty    = document.getElementById('cartEmpty');
+  const timer    = document.getElementById('cartTimer');
+  const footer   = document.getElementById('cartFooter');
+  const countEl  = document.getElementById('cartCount');
+  const totalEl  = document.getElementById('cartTotal');
+
+  countEl.textContent = `${count} Item${count === 1 ? '' : 's'}`;
+  totalEl.textContent = `EGP ${getCartTotal()}`;
+
+  list.innerHTML = '';
+
+  const hasItems = items.length > 0;
+  empty.classList.toggle('is-visible', !hasItems);
+  list.classList.toggle('is-hidden', !hasItems);
+  timer.classList.toggle('is-hidden', !hasItems);
+  footer.classList.toggle('is-hidden', !hasItems);
+
+  if (!hasItems) return;
+
+  items.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+    row.innerHTML = `
+      <img src="${item.image}" alt="${item.name}" class="cart-item__img" />
+      <div class="cart-item__info">
+        <h4 class="cart-item__name">${item.name}</h4>
+        <span class="cart-item__price">EGP ${item.price}</span>
+      </div>
+      ${createQtyControl(item)}
+    `;
+    list.appendChild(row);
+  });
+
+  wireQtyButtons(list);
+  updateCartCountdown();
+}
+
+/* Header height varies by breakpoint/content, so its actual
+   rendered position — not a guessed constant — drives the 16px gap. */
+function positionCartPanel() {
+  const panel = document.getElementById('cartPanel');
+  if (!panel) return;
+  panel.style.top = `${getFlyoutTop()}px`;
+}
+
+function initCartPanel() {
+  const cartBtn = document.getElementById('cartBtn');
+  const panel   = document.getElementById('cartPanel');
+
+  positionCartPanel();
+  window.addEventListener('resize', positionCartPanel);
+
+  const open  = () => {
+    positionCartPanel();
+    document.getElementById('navMenuPanel')?.classList.remove('is-open');
+    panel.classList.add('is-open');
+  };
+  const close = () => panel.classList.remove('is-open');
+
+  cartBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    panel.classList.contains('is-open') ? close() : open();
+  });
+
+  // Capture phase: runs before a qty button's own click handler can
+  // rebuild the cart panel's DOM (which would detach e.target and make
+  // panel.contains(e.target) wrongly report "outside").
+  document.addEventListener('click', (e) => {
+    if (panel.classList.contains('is-open') && !panel.contains(e.target) && !cartBtn.contains(e.target)) {
+      close();
+    }
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+
+  const checkoutBtn = document.getElementById('cartCheckout');
+  if (checkoutBtn) {
+    checkoutBtn.addEventListener('click', () => {
+      window.location.href = 'checkout.html';
+    });
+  }
+}
+
+document.addEventListener('cart:updated', renderCartPanel);
+renderCartPanel();
+initCartPanel();

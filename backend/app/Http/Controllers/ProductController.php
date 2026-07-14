@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use Illuminate\Http\JsonResponse;
+
+class ProductController extends Controller
+{
+    public function index(): JsonResponse
+    {
+        $products = Product::where('is_active', true)->get();
+
+        return response()->json($products->map($this->transform(...)));
+    }
+
+    public function show(Product $product): JsonResponse
+    {
+        return response()->json($this->transform($product));
+    }
+
+    private function transform(Product $product): array
+    {
+        return [
+            'id' => $product->slug,
+            'name' => $product->name,
+            'price' => $product->price,
+            'image' => $product->image,
+            'description' => $product->description,
+            'allergens' => $product->allergens,
+            'daysInAdvance' => $product->days_in_advance,
+            'lastOrderTime' => $product->last_order_time,
+            'servings' => $product->servings,
+        ];
+    }
+}

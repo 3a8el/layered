@@ -1,0 +1,104 @@
+/* ═══════════════════════════════════════════════════════
+   LAYERED — cart.js
+   Cart state, persisted to localStorage and shared across
+   every page. Fires 'cart:updated' on every change so the
+   UI (qty controls, cart panel, badge) can stay in sync.
+═══════════════════════════════════════════════════════ */
+
+const CART_KEY = 'layered_cart';
+
+function getCart() {
+  try {
+    return JSON.parse(localStorage.getItem(CART_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveCart(cart) {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  document.dispatchEvent(new CustomEvent('cart:updated'));
+}
+
+function setCartQty(id, qty, meta) {
+  const cart = getCart();
+  if (qty <= 0) {
+    delete cart[id];
+  } else {
+    cart[id] = { ...meta, id, qty };
+  }
+  saveCart(cart);
+}
+
+function getCartQty(id) {
+  const cart = getCart();
+  return cart[id] ? cart[id].qty : 0;
+}
+
+function getCartItems() {
+  return Object.values(getCart());
+}
+
+function getCartCount() {
+  return getCartItems().reduce((sum, item) => sum + item.qty, 0);
+}
+
+function getCartTotal() {
+  return getCartItems().reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+function clearCart() {
+  saveCart({});
+}
+
+/* "6:00 PM" -> a Date for that time today */
+function parseTimeToday(timeStr) {
+  const match = String(timeStr).match(/(\d+):(\d+)\s*(AM|PM)/i);
+  if (!match) return null;
+
+  let [, h, m, ampm] = match;
+  h = parseInt(h);
+  m = parseInt(m);
+  if (ampm.toUpperCase() === 'PM' && h !== 12) h += 12;
+  if (ampm.toUpperCase() === 'AM' && h === 12) h = 0;
+
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  return d;
+}
+
+/* Kitchen closes at the earliest last-order time among cart items */
+function getCartCutoff() {
+  const times = getCartItems()
+    .map(item => parseTimeToday(item.lastOrderTime))
+    .filter(Boolean);
+  if (!times.length) return null;
+  return new Date(Math.min(...times));
+}
+
+/* Earliest date a delivery can be scheduled for, respecting each
+   cart item's days-in-advance requirement and today's cutoff. */
+function getMinDeliveryDate() {
+  const items = getCartItems();
+  const maxDays = items.reduce((max, item) => Math.max(max, item.daysInAdvance || 1), 1);
+  const cutoff = getCartCutoff();
+
+  let daysToAdd = maxDays;
+  if (cutoff && new Date() > cutoff) daysToAdd += 1;
+
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() + daysToAdd);
+  return date;
+}
+
+/* Keeps the small badge on the navbar cart icon in sync everywhere. */
+function syncCartBadge() {
+  const badge = document.getElementById('cartBadge');
+  if (!badge) return;
+  const count = getCartCount();
+  badge.textContent = count;
+  badge.classList.toggle('is-empty', count === 0);
+}
+document.addEventListener('cart:updated', syncCartBadge);
+syncCartBadge();

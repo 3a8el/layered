@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\Product;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
+
+class OrderController extends Controller
+{
+    private const SHIPPING_FEE = 50;
+
+    public function index(Request $request): JsonResponse
+    {
+        $orders = $request->user()->orders()->with('items')->latest('delivery_date')->latest('id')->get();
+
+        return response()->json($orders->map($this->transform(...)));
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.slug' => ['required', 'string', 'exists:products,slug'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'email' => ['required', 'email'],
+            'address_id' => ['nullable', 'integer', 'exists:addresses,id'],
+            'neighborhood' => ['required_without:address_id', 'string', 'max:255'],
+            'full_address' => ['required_without:address_id', 'string', 'max:255'],
+            'floor_apartment' => ['nullable', 'string', 'max:255'],
+            'phone' => ['required_without:address_id', 'string', 'max:50'],
+            'save_address' => ['boolean'],
+            'delivery_date' => ['required', 'date'],
+            'delivery_time_slot' => ['required', 'string'],
+            'payment_method' => ['required', 'string', 'in:instapay'],
+        ]);
+
+        $user = $request->user();
+
+        $products = Product::whereIn('slug', collect($data['items'])->pluck('slug'))->get()->keyBy('slug');
+
+        $minDate = now()->startOfDay()->addDays((int) $products->max('days_in_advance'));
+        if (Carbon::parse($data['delivery_date'])->lt($minDate)) {
+            throw ValidationException::withMessages([
+                'delivery_date' => ["Earliest delivery date for this order is {$minDate->toDateString()}."],
+            ]);
+        }
+
+        $address = null;
+        if (! empty($data['address_id'])) {
+            $address = $user->addresses()->findOrFail($data['address_id']);
+        } elseif ($request->boolean('save_address')) {
+            $address = $user->addresses()->create([
+                'neighborhood' => $data['neighborhood'],
+                'full_address' => $data['full_address'],
+                'floor_apartment' => $data['floor_apartment'] ?? null,
+                'phone' => $data['phone'],
+            ]);
+        }
+
+        $deliveryFullAddress = $address ? $address->full_address : $data['full_address'];
+        $deliveryPhone = $address ? $address->phone : $data['phone'];
+
+        $subtotal = collect($data['items'])->sum(fn ($item) => $products[$item['slug']]->price * $item['quantity']);
+        $total = $subtotal + self::SHIPPING_FEE;
+
+        $order = DB::transaction(function () use ($data, $user, $address, $deliveryFullAddress, $deliveryPhone, $subtotal, $total, $products) {
+            $order = $user->orders()->create([
+                'order_number' => $this->nextOrderNumber(),
+                'address_id' => $address?->id,
+                'delivery_full_address' => $deliveryFullAddress,
+                'delivery_phone' => $deliveryPhone,
+                'delivery_email' => $data['email'],
+                'delivery_date' => $data['delivery_date'],
+                'delivery_time_slot' => $data['delivery_time_slot'],
+                'subtotal' => $subtotal,
+                'shipping_fee' => self::SHIPPING_FEE,
+                'total' => $total,
+                'payment_method' => $data['payment_method'],
+                'status' => 'preparing',
+            ]);
+
+            foreach ($data['items'] as $item) {
+                $product = $products[$item['slug']];
+                $order->items()->create([
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'unit_price' => $product->price,
+                    'quantity' => $item['quantity'],
+                ]);
+            }
+
+            return $order;
+        });
+
+        return response()->json($this->transform($order->load('items')), 201);
+    }
+
+    private function nextOrderNumber(): string
+    {
+        return '#'.str_pad((string) (Order::count() + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    private function transform(Order $order): array
+    {
+        return [
+            'number' => $order->order_number,
+            'items' => $order->items->pluck('product_name')->all(),
+            'date' => $order->delivery_date->toDateString(),
+            'time' => $order->delivery_time_slot,
+            'total' => $order->total,
+            'status' => ucfirst($order->status),
+        ];
+    }
+}

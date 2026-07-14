@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Layered — Our Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       NAVBAR (static, no hero on this page)
+  ═══════════════════════════════════════════ -->
+  <div class="page-nav">
+    <nav class="navbar" id="navbar">
+
+      <!-- Menu Button (left) -->
+      <button class="nav-btn" id="menuBtn" aria-label="Open menu">
+        <div class="nav-btn__face">
+          <div class="hamburger" id="hamburger">
+            <b class="bar bar--1"></b>
+            <b class="bar bar--2"></b>
+            <b class="bar bar--3"></b>
+          </div>
+        </div>
+        <div class="nav-btn__base"></div>
+      </button>
+
+      <!-- Logo (center) -->
+      <div class="navbar__logo" id="navLogo">
+        <img src="assets/images/Full Layered Logo (LIGHT).png" alt="Layered" class="logo-full" />
+        <img src="assets/images/layered icon (LIGHT).png" alt="Layered" class="logo-icon" />
+      </div>
+
+      <!-- Cart Button (right) -->
+      <button class="nav-btn" id="cartBtn" aria-label="View cart">
+        <div class="nav-btn__face">
+          <img src="assets/icons/cart-icon.svg" alt="Cart" class="cart-icon" />
+          <span class="cart-badge is-empty" id="cartBadge">0</span>
+        </div>
+        <div class="nav-btn__base"></div>
+      </button>
+
+    </nav>
+  </div>
+  <!-- END NAVBAR -->
+
+  <!-- ═══════════════════════════════════════════
+       NAV MENU PANEL — rendered by js/nav-menu.js
+  ═══════════════════════════════════════════ -->
+  <div class="nav-menu-panel" id="navMenuPanel">
+    <div class="nav-menu-panel__links">
+      <a href="index.html#menu" class="nav-menu-panel__link">
+        <svg class="nav-menu-panel__icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><circle cx="12" cy="17" r="4"/><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/></svg>
+        Our Menu
+      </a>
+      <a href="our-story.html" class="nav-menu-panel__link">
+        <svg class="nav-menu-panel__icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><circle cx="12" cy="17" r="4"/><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/></svg>
+        Our Story
+      </a>
+      <a href="faqs.html" class="nav-menu-panel__link">
+        <svg class="nav-menu-panel__icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><circle cx="12" cy="17" r="4"/><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/></svg>
+        FAQs
+      </a>
+    </div>
+
+    <div class="nav-menu-panel__divider"></div>
+
+    <div class="nav-menu-panel__footer">
+      <div class="nav-menu-panel__account" id="navMenuAccount"></div>
+      <div class="nav-menu-panel__socials">
+        <a href="https://instagram.com/layered" class="footer__social" aria-label="Instagram" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+        <a href="https://tiktok.com/@layered" class="footer__social" aria-label="TikTok" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16.5 3c.3 1.9 1.6 3.4 3.5 3.8v2.9c-1.3-.1-2.5-.5-3.5-1.2v6.4c0 3.3-2.7 5.9-6 5.9s-6-2.6-6-5.9 2.7-5.9 6-5.9c.4 0 .8 0 1.1.1v3c-.3-.1-.7-.2-1.1-.2-1.6 0-2.9 1.3-2.9 3s1.3 3 2.9 3 2.9-1.3 2.9-3V3h3.1z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+  <!-- END NAV MENU PANEL -->
+
+  <!-- ═══════════════════════════════════════════
+       SIGN IN / CREATE ACCOUNT MODAL — wired by js/nav-menu.js
+  ═══════════════════════════════════════════ -->
+  <div class="auth-modal" id="authModal">
+    <div class="auth-modal__backdrop" id="authModalBackdrop"></div>
+    <div class="auth-modal__card">
+      <h3 class="auth-modal__title" id="authModalTitle">Sign In</h3>
+      <p class="auth-modal__subtitle" id="authModalSubtitle">Welcome back — sign in to your account.</p>
+      <form class="auth-modal__form" id="authForm">
+        <div class="auth-modal__row" id="authNameRow" style="display:none">
+          <input type="text" class="form-input" id="authFirstName" placeholder="First Name" />
+          <input type="text" class="form-input" id="authLastName" placeholder="Last Name" />
+        </div>
+        <input type="email" class="form-input" id="authEmail" placeholder="Email Address" required />
+        <input type="password" class="form-input" id="authPassword" placeholder="Password" required minlength="8" />
+        <p class="auth-modal__error" id="authError"></p>
+        <button type="submit" class="auth-modal__submit" id="authSubmitBtn">Sign In</button>
+      </form>
+      <button type="button" class="auth-modal__toggle" id="authModalToggle">New here? Create an account</button>
+    </div>
+  </div>
+  <!-- END SIGN IN / CREATE ACCOUNT MODAL -->
+
+  <!-- ═══════════════════════════════════════════
+       CART PANEL — rendered by js/cart-panel.js
+  ═══════════════════════════════════════════ -->
+  <div class="cart-panel" id="cartPanel">
+    <div class="cart-panel__header">
+      <h3 class="cart-panel__title">Shopping Cart</h3>
+      <span class="cart-panel__count" id="cartCount">0 Items</span>
+    </div>
+
+    <p class="cart-panel__empty" id="cartEmpty">Your cart is empty — add something delicious!</p>
+
+    <div class="cart-panel__items" id="cartItems"></div>
+
+    <div class="cart-panel__timer" id="cartTimer">
+      <div class="cart-panel__countdown" id="cartCountdown">00:00</div>
+      <p class="cart-panel__timer-title" id="cartTimerTitle">The Kitchen Closes Soon!</p>
+      <p class="cart-panel__timer-sub" id="cartTimerSub"></p>
+    </div>
+
+    <div class="cart-panel__footer" id="cartFooter">
+      <div class="cart-panel__total-row">
+        <span class="cart-panel__total-label">Total Amount:</span>
+        <span class="cart-panel__total-value" id="cartTotal">EGP 0</span>
+      </div>
+      <p class="cart-panel__shipping-note">Shipping fees calculated at checkout</p>
+      <button class="cart-panel__checkout" id="cartCheckout">
+        <span class="product-tabs__btn-face">Proceed to Checkout</span>
+        <span class="product-tabs__btn-base"></span>
+      </button>
+    </div>
+  </div>
+  <!-- END CART PANEL -->
+
+
+  <!-- ═══════════════════════════════════════════
+       STORY HERO
+  ═══════════════════════════════════════════ -->
+  <section class="story-hero">
+
+    <div class="story-hero__photos">
+      <div class="story-hero__card story-hero__card--back">
+        <img src="assets/images/photo-phrame.png" class="story-hero__frame" alt="" />
+        <img src="assets/images/frame-1-image.png" class="story-hero__photo story-hero__photo--1" alt="Mama and family at the Thursday table" />
+        <img src="assets/images/patch.png" class="story-hero__patch" alt="" />
+      </div>
+      <div class="story-hero__card story-hero__card--front">
+        <img src="assets/images/photo-phrame.png" class="story-hero__frame" alt="" />
+        <img src="assets/images/frame-2-imagepng.png" class="story-hero__photo story-hero__photo--2" alt="Mixing the cream by hand" />
+        <img src="assets/images/pin.png" class="story-hero__pin" alt="" />
+      </div>
+      <img src="assets/images/rose.png" class="story-hero__rose" alt="" />
+    </div>
+
+    <div class="story-hero__content">
+      <h1 class="story-hero__title">More Than Just Dessert.</h1>
+      <p class="story-hero__script">It's a Family Story.</p>
+      <p class="story-hero__text">It started on Thursday evenings. Around a table, around food, around each other. Mama's dessert was always the centrepiece. And every single week, someone would say: you should sell this. For a long time, we laughed it off. Then we stopped laughing and started building. Layered is that Thursday table — packaged so you can have it at yours.</p>
+      <div class="story-hero__actions">
+        <a href="index.html#menu" class="story-hero__btn story-hero__btn--menu">
+          <span class="product-tabs__btn-face">View Our Menu &raquo;</span>
+          <span class="product-tabs__btn-base"></span>
+        </a>
+        <a href="#footer" class="story-hero__btn story-hero__btn--contact">
+          <span class="product-tabs__btn-face">Contact Us &raquo;</span>
+          <span class="product-tabs__btn-base"></span>
+        </a>
+      </div>
+    </div>
+
+  </section>
+  <!-- END STORY HERO -->
+
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 2: MAMA — THE HEART
+  ═══════════════════════════════════════════ -->
+  <section class="story-section story-section--mama">
+    <div class="story-section__photo">
+      <img src="assets/images/photo-phrame.png" class="story-section__frame" alt="" />
+      <img src="assets/images/mommy.png" class="story-section__img" alt="Mama" />
+      <img src="assets/images/pin-2.png" class="story-section__pin" alt="" />
+    </div>
+    <div class="story-section__content story-section__content--mama">
+      <p class="story-section__title">Mama &ndash; The Heart</p>
+      <p class="story-section__text">For me, feeding someone is the purest way to say 'I love you.' I&rsquo;ve spent years perfecting the balance of flavors&mdash;knowing exactly how much eshta makes the cream rich without being heavy, and how long to soak the layers so it&rsquo;s soft but not mushy.</p>
+      <p class="story-section__text">Layered is my kitchen table, extended to the whole city. It&rsquo;s tradition, patience, and a whole lot of soul.</p>
+    </div>
+  </section>
+  <!-- END SECTION 2 -->
+
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 3: LALA — THE HYPE
+  ═══════════════════════════════════════════ -->
+  <section class="story-section story-section--lala">
+    <div class="story-section__photo">
+      <img src="assets/images/photo-phrame.png" class="story-section__frame" alt="" />
+      <img src="assets/images/lala.png" class="story-section__img" alt="Lala" />
+      <img src="assets/images/pin-3.png" class="story-section__pin" alt="" />
+    </div>
+    <div class="story-section__content story-section__content--lala">
+      <p class="story-section__title">Lala &ndash; The Hype</p>
+      <p class="story-section__text">That love mama talks about? I inherited a double dose. But I&rsquo;m also obsessed with the details. I&rsquo;m the one ensuring that crunch sounds like ASMR, that the layers look perfect on your feed, and that every unboxing feels like a gift.</p>
+      <p class="story-section__text">My job is to take mama&rsquo;s timeless recipes and give them a modern energy. I bring the obsession, the aesthetic, and the noise!</p>
+    </div>
+  </section>
+  <!-- END SECTION 3 -->
+
+
+  <!-- ═══════════════════════════════════════════
+       DELIVERY RIBBON — infinite diagonal marquee
+  ═══════════════════════════════════════════ -->
+  <section class="story-ribbon">
+    <div class="story-ribbon__band">
+      <div class="story-ribbon__track">
+        <div class="story-ribbon__set">
+          <span class="story-ribbon__text">Available for Home Delivery</span>
+          <img src="assets/images/cake.png" class="story-ribbon__icon" alt="" />
+          <span class="story-ribbon__text">Available for Home Delivery</span>
+          <img src="assets/images/cake.png" class="story-ribbon__icon" alt="" />
+          <span class="story-ribbon__text">Available for Home Delivery</span>
+          <img src="assets/images/cake.png" class="story-ribbon__icon" alt="" />
+          <span class="story-ribbon__text">Available for Home Delivery</span>
+          <img src="assets/images/cake.png" class="story-ribbon__icon" alt="" />
+        </div>
+        <div class="story-ribbon__set" aria-hidden="true">
+          <span class="story-ribbon__text">Available for Home Delivery</span>
+          <img src="assets/images/cake.png" class="story-ribbon__icon" alt="" />
+          <span class="story-ribbon__text">Available for Home Delivery</span>
+          <img src="assets/images/cake.png" class="story-ribbon__icon" alt="" />
+          <span class="story-ribbon__text">Available for Home Delivery</span>
+          <img src="assets/images/cake.png" class="story-ribbon__icon" alt="" />
+          <span class="story-ribbon__text">Available for Home Delivery</span>
+          <img src="assets/images/cake.png" class="story-ribbon__icon" alt="" />
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- END DELIVERY RIBBON -->
+
+
+  <!-- ═══════════════════════════════════════════
+       THE WAY WE DO IT
+  ═══════════════════════════════════════════ -->
+  <section class="story-values">
+    <h2 class="story-values__title">The Way We Do It!</h2>
+
+    <div class="story-values__card">
+      <div class="story-values__inner-border"></div>
+
+      <p class="story-values__intro">We layer premium, gourmet textures with the nostalgic warmth of family love.</p>
+
+      <div class="story-values__list">
+        <p class="story-values__item">No shortcuts.</p>
+        <p class="story-values__item">No compromises.</p>
+        <p class="story-values__item">Just pure joy,</p>
+        <p class="story-values__item">stacked high.</p>
+      </div>
+
+      <img src="assets/images/premium-badge.png" class="story-values__premium-badge" alt="Premium Ingredients" />
+
+      <div class="story-values__sprinkles">
+        <img src="assets/images/Ellipse 55.png" class="story-values__ellipse" alt="" />
+        <svg class="story-values__curved-text" viewBox="0 0 190 190">
+          <defs>
+            <path id="sprinklesPath" d="M 95,22 A 73,73 0 1,1 94.99,22" fill="none" />
+          </defs>
+          <text font-family="Brodaers, sans-serif" font-size="18" letter-spacing="1" fill="#6E142A">
+            <textPath href="#sprinklesPath" startOffset="0%" textLength="458.7" lengthAdjust="spacingAndGlyphs">SPRINKLES OF LOVE &bull; SPRINKLES OF LOVE &bull;</textPath>
+          </text>
+        </svg>
+        <svg class="story-values__sprinkle-icon" viewBox="0 0 40 84" fill="none">
+          <defs>
+            <path id="heartShape" d="M4 3c-2-2-4-1-4 1.2S4 8 4 8s4-2.3 4-4.8-2-3.2-4-1.2z" />
+          </defs>
+          <use href="#heartShape" class="story-values__heart" x="16" y="4"  fill="#F8D8DA" opacity="0.15" />
+          <use href="#heartShape" class="story-values__heart" x="10" y="13" fill="#F6C9CB" opacity="0.28" />
+          <use href="#heartShape" class="story-values__heart" x="20" y="21" fill="#F0AEB4" opacity="0.4" />
+          <use href="#heartShape" class="story-values__heart" x="12" y="30" fill="#E8A0A5" opacity="0.52" />
+          <use href="#heartShape" class="story-values__heart" x="18" y="39" fill="#DD8790" opacity="0.64" />
+          <use href="#heartShape" class="story-values__heart" x="10" y="48" fill="#D96B77" opacity="0.74" />
+          <use href="#heartShape" class="story-values__heart" x="19" y="57" fill="#C24C58" opacity="0.84" />
+          <use href="#heartShape" class="story-values__heart" x="12" y="66" fill="#B03A4A" opacity="0.92" />
+          <use href="#heartShape" class="story-values__heart" x="17" y="75" fill="#8C1F33" opacity="1" />
+        </svg>
+      </div>
+    </div>
+  </section>
+  <!-- END THE WAY WE DO IT -->
+
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════ -->
+  <footer class="footer footer--product" id="footer">
+
+    <div class="footer__top">
+      <div class="footer__col">
+        <h4 class="footer__title">Have a question? <em class="footer__title-em">Reach Out!</em></h4>
+        <a href="mailto:hello@layered.eg" class="footer__link">Email Us</a>
+        <a href="https://instagram.com/layered" class="footer__link" target="_blank" rel="noopener">Slide into our DMs</a>
+      </div>
+
+      <div class="footer__col footer__col--center">
+        <h4 class="footer__title">Find us on the web</h4>
+        <div class="footer__socials">
+          <a href="https://instagram.com/layered" class="footer__social" aria-label="Instagram" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a href="https://tiktok.com/@layered" class="footer__social" aria-label="TikTok" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16.5 3c.3 1.9 1.6 3.4 3.5 3.8v2.9c-1.3-.1-2.5-.5-3.5-1.2v6.4c0 3.3-2.7 5.9-6 5.9s-6-2.6-6-5.9 2.7-5.9 6-5.9c.4 0 .8 0 1.1.1v3c-.3-.1-.7-.2-1.1-.2-1.6 0-2.9 1.3-2.9 3s1.3 3 2.9 3 2.9-1.3 2.9-3V3h3.1z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer__col footer__col--right">
+        <h4 class="footer__title">The Kitchen Schedule</h4>
+        <p class="footer__text">Made fresh per order.</p>
+        <p class="footer__text">Next-day delivery &bull; Last order at&nbsp;6:00&nbsp;PM</p>
+      </div>
+    </div>
+
+    <div class="footer__divider"></div>
+
+    <div class="footer__marquee">
+      <div class="footer__marquee-track">
+        <div class="footer__marquee-set">
+          <img src="assets/images/Full Layered Logo (LIGHT).png" alt="Layered" class="footer__marquee-logo" />
+          <img src="assets/images/Full Layered Logo (LIGHT).png" alt="Layered" class="footer__marquee-logo" />
+          <img src="assets/images/Full Layered Logo (LIGHT).png" alt="Layered" class="footer__marquee-logo" />
+          <img src="assets/images/Full Layered Logo (LIGHT).png" alt="Layered" class="footer__marquee-logo" />
+          <img src="assets/images/Full Layered Logo (LIGHT).png" alt="Layered" class="footer__marquee-logo" />
+        </div>
+        <div class="footer__marquee-set" aria-hidden="true">
+          <img src="assets/images/Full Layered Logo (LIGHT).png" alt="" class="footer__marquee-logo" />
+          <img src="assets/images/Full Layered Logo (LIGHT).png" alt="" class="footer__marquee-logo" />
+          <img src="assets/images/Full Layered Logo (LIGHT).png" alt="" class="footer__marquee-logo" />
+          <img src="assets/images/Full Layered Logo (LIGHT).png" alt="" class="footer__marquee-logo" />
+          <img src="assets/images/Full Layered Logo (LIGHT).png" alt="" class="footer__marquee-logo" />
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__divider"></div>
+
+    <div class="footer__bottom">
+      <p class="footer__copy">Copyright &copy; 2026 Layered. All Rights Reserved.</p>
+      <p class="footer__credit">Designed and developed with love by Layered's team ;)</p>
+    </div>
+
+  </footer>
+  <!-- END FOOTER -->
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav-menu.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart-panel.js"></script>
+  <script src="js/our-story.js"></script>
+</body>
+</html>
