@@ -183,8 +183,8 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   transform: rotate(15deg);
 }
 
-/* Two nearly-identical star frames, alternated by JS every second
-   for a hand-drawn "electric" flicker. */
+/* Two nearly-identical star frames, hard-swapped by JS for a fast,
+   snapping "electric" flicker -- no crossfade between them. */
 .hero__badge-frame {
   position: absolute;
   inset: 0;
@@ -192,7 +192,6 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   height: 100%;
   object-fit: contain;
   opacity: 0;
-  transition: opacity 0.08s linear;
 }
 
 .hero__badge-frame.is-visible { opacity: 1; }
@@ -246,7 +245,10 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   .logo-full { display: none; }
   .logo-icon { display: block; }
   .hero { height: 375px; min-height: 375px; }
-  .hero__badge { right: 4%; top: auto; bottom: 140px; transform: none; width: 125px; }
+  .hero__badge { right: 4%; top: auto; bottom: 140px; transform: none; width: 126px; }
+  .hero__badge-line--top,
+  .hero__badge-line--bottom { font-size: 11px; }
+  .hero__badge-line--mid { font-size: 14px; }
   .hero__tagline { white-space: normal; text-align: center; width: 90%; font-size: clamp(22px, 6vw, 32px); }
 }
 @media (max-width: 480px) {
@@ -261,7 +263,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 /* ─── SECTION LAYOUT ──────────────────────────────────── */
 .menu {
   background: #FEF7E8;
-  padding: 36px 5% 60px;
+  padding: 36px 0 60px;
   font-family: 'Montserrat', sans-serif;
 }
 
@@ -270,7 +272,9 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-bottom: 24px;
+  width: var(--nav-width);
+  max-width: 1400px;
+  margin: 0 auto 24px;
 }
 
 .menu__title {
@@ -296,6 +300,9 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   display: flex;
   flex-direction: column;
   gap: 20px;
+  width: var(--nav-width);
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
 /* ─── SINGLE MENU ITEM ────────────────────────────────── */
@@ -382,6 +389,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   font-size: 14px;
   line-height: 170%;
   color: #6E142A;
+  max-width: 1000px;
 }
 
 .menu-item__desc strong {

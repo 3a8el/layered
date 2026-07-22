@@ -3,6 +3,14 @@
    Page-specific scroll effects for the Our Story page.
 ═══════════════════════════════════════════════════════ */
 
+/* Same 3D press feel as the nav/qty buttons -- these hero CTAs never
+   had it wired up (attachPress lives in nav.js, loaded above this). */
+document.querySelectorAll('.story-hero__btn').forEach(btn => {
+  const face = btn.querySelector('.product-tabs__btn-face');
+  gsap.set(face, { y: -5 });
+  attachPress(btn, face, -5);
+});
+
 gsap.to('.story-values__curved-text', {
   rotation: 360,
   ease: 'none',

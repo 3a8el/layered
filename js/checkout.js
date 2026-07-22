@@ -231,7 +231,7 @@ function wireCheckoutForm() {
 
       localStorage.setItem('layered_last_order', JSON.stringify(order));
       clearCart();
-      window.location.href = 'order-confirmation.html';
+      window.location.href = 'order-confirmation';
     } catch (error) {
       showCheckoutError(firstApiError(error));
       submitBtn.disabled = false;
@@ -242,7 +242,7 @@ function wireCheckoutForm() {
 function initCheckoutPage() {
   // Nothing to check out — send the user back rather than showing an empty summary.
   if (getCartCount() === 0) {
-    window.location.href = 'index.html';
+    window.location.href = '/';
     return;
   }
 

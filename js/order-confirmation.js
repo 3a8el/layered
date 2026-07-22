@@ -11,7 +11,7 @@ const WHATSAPP_NUMBER = '201155215880';
 function initConfirmationPage() {
   const raw = localStorage.getItem('layered_last_order');
   if (!raw) {
-    window.location.href = 'index.html';
+    window.location.href = '/';
     return;
   }
 

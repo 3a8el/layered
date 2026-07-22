@@ -33,14 +33,14 @@ gsap.timeline({ defaults: { ease: SMOOTH } })
    3. BADGE FLOAT
 ═══════════════════════════════════════════════════════ */
 gsap.to(badge, {
-  y: -8, rotation: 3, duration: 2.8,
+  y: '-=2', rotation: 1, duration: 2.8,
   ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.5,
 });
 
 /* ═══════════════════════════════════════════════════════
    4. BADGE FRAME FLICKER
-   Alternates the two nearly-identical star frames every
-   second for a hand-drawn, "electric" animated feel.
+   Hard-swaps the two nearly-identical star frames on a fast,
+   fixed cadence -- no crossfade, just a snapping "electric" cut.
 ═══════════════════════════════════════════════════════ */
 const badgeFrames = badge.querySelectorAll('.hero__badge-frame');
 if (badgeFrames.length === 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -48,7 +48,7 @@ if (badgeFrames.length === 2 && !window.matchMedia('(prefers-reduced-motion: red
   setInterval(() => {
     activeFrame = 1 - activeFrame;
     badgeFrames.forEach((frame, i) => frame.classList.toggle('is-visible', i === activeFrame));
-  }, 1000);
+  }, 150);
 }
 
 /* ═══════════════════════════════════════════════════════

@@ -178,7 +178,7 @@ function wireMenuItemLinks(root = document) {
   root.querySelectorAll('.menu-item').forEach(item => {
     item.addEventListener('click', (e) => {
       if (e.target.closest('.menu-item__qty')) return;
-      window.location.href = `product.html?id=${item.dataset.id}`;
+      window.location.href = `product?id=${item.dataset.id}`;
     });
   });
 }

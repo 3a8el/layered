@@ -22,7 +22,7 @@ function renderNavMenuAccount() {
   }
 
   account.innerHTML = `
-    <a href="profile.html" class="nav-menu-panel__profile" title="My Profile">
+    <a href="profile" class="nav-menu-panel__profile" title="My Profile">
       <span class="nav-menu-panel__avatar">${AVATAR_SVG}</span>
       <span class="nav-menu-panel__profile-info">
         <strong>${user.name}</strong>

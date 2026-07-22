@@ -131,7 +131,7 @@ function initCartPanel() {
   const checkoutBtn = document.getElementById('cartCheckout');
   if (checkoutBtn) {
     checkoutBtn.addEventListener('click', () => {
-      window.location.href = 'checkout.html';
+      window.location.href = 'checkout';
     });
   }
 }

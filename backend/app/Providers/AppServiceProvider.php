@@ -45,7 +45,7 @@ class AppServiceProvider extends ServiceProvider
             $frontendUrl = rtrim(config('app.frontend_url'), '/');
             $email = urlencode($notifiable->getEmailForPasswordReset());
 
-            return "{$frontendUrl}/reset-password.html?token={$token}&email={$email}";
+            return "{$frontendUrl}/reset-password?token={$token}&email={$email}";
         };
 
         ResetPassword::createUrlUsing($resetUrl);

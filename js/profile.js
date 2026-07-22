@@ -262,7 +262,7 @@ function wireEditModal() {
 function initProfilePage() {
   // No one's signed in — there's nothing to show here.
   if (!getUser()) {
-    window.location.href = 'index.html';
+    window.location.href = '/';
     return;
   }
 
@@ -274,14 +274,14 @@ function initProfilePage() {
 
   document.getElementById('profileSignOut').addEventListener('click', async () => {
     await signOut();
-    window.location.href = 'index.html';
+    window.location.href = '/';
   });
 
   document.addEventListener('auth:updated', () => {
     // A revoked/expired token clears the user elsewhere — leave rather than
     // show a stale profile.
     if (!getUser()) {
-      window.location.href = 'index.html';
+      window.location.href = '/';
       return;
     }
     renderProfile();
