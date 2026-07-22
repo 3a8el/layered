@@ -169,11 +169,28 @@ DB_USERNAME=u987458845_xxxxx        # from step 1
 DB_PASSWORD=your-real-password      # from step 1
 
 CORS_ALLOWED_ORIGINS=https://layered-eg.com,https://www.layered-eg.com
+
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtps
+MAIL_HOST=smtp.titan.email
+MAIL_PORT=465
+MAIL_USERNAME=no-reply@layered-eg.com
+MAIL_PASSWORD=the-mailbox-password
+MAIL_FROM_ADDRESS=no-reply@layered-eg.com
+MAIL_FROM_NAME=Layered
 ```
 
 > `FRONTEND_URL` matters for the password-reset flow — it's what the reset
 > link in the branded email points at. Without it, links fall back to
 > `http://127.0.0.1:8123` (the local dev default) and won't work for real users.
+
+> The `MAIL_*` block is what actually sends the password-reset email —
+> without it (`MAIL_MAILER=log`, the default) resets "work" but the email
+> just gets written to `storage/logs/laravel.log` instead of reaching
+> anyone. Credentials are for the `no-reply@layered-eg.com` mailbox
+> (Titan Mail, managed through hPanel → Emails). If port 465 gets blocked
+> by the host's firewall, Titan's fallback is `MAIL_PORT=587` with
+> `MAIL_SCHEME=smtp` (STARTTLS) instead of `smtps`.
 
 `APP_DEBUG=false` matters — with it on, errors leak full stack traces
 (file paths, queries) to anyone who hits a broken request.
