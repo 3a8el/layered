@@ -78,16 +78,21 @@ From `d:\Layered\backend` in your own terminal. **Git Bash** (paths like `/d/...
 
 ```bash
 cd /d/Layered/backend
-tar --exclude='vendor' --exclude='.env' --exclude='database/database.sqlite' -czf /tmp/backend.tar.gz .
+tar --exclude='./vendor' --exclude='./.env' --exclude='./database/database.sqlite' -czf /tmp/backend.tar.gz .
 scp -P 65002 /tmp/backend.tar.gz u987458845@145.223.105.33:~/backend.tar.gz
 ```
+
+> The `./` prefix on each exclude matters — a bare `--exclude='vendor'` also
+> matches `resources/views/vendor/` (the published mail-theme views), silently
+> dropping the branded email templates from the upload. Anchoring to `./vendor`
+> limits it to Composer's own top-level folder.
 
 **PowerShell** instead (Windows paths, `tar.exe`/`scp.exe` both ship with
 Windows 10/11 by default):
 
 ```powershell
 cd D:\Layered\backend
-tar --exclude='vendor' --exclude='.env' --exclude='database/database.sqlite' -czf $env:TEMP\backend.tar.gz .
+tar --exclude='./vendor' --exclude='./.env' --exclude='./database/database.sqlite' -czf $env:TEMP\backend.tar.gz .
 scp -P 65002 $env:TEMP\backend.tar.gz u987458845@145.223.105.33:~/backend.tar.gz
 ```
 
@@ -154,6 +159,7 @@ APP_NAME=Layered
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://api.layered-eg.com
+FRONTEND_URL=https://layered-eg.com
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -164,6 +170,10 @@ DB_PASSWORD=your-real-password      # from step 1
 
 CORS_ALLOWED_ORIGINS=https://layered-eg.com,https://www.layered-eg.com
 ```
+
+> `FRONTEND_URL` matters for the password-reset flow — it's what the reset
+> link in the branded email points at. Without it, links fall back to
+> `http://127.0.0.1:8123` (the local dev default) and won't work for real users.
 
 `APP_DEBUG=false` matters — with it on, errors leak full stack traces
 (file paths, queries) to anyone who hits a broken request.
