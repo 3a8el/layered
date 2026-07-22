@@ -169,7 +169,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .hero__badge {
   position: absolute;
   right: 7%; top: 50%; transform: translateY(-50%);
-  width: clamp(100px, 205vw, 160px);
+  width: 208px;
   aspect-ratio: 230 / 231;
   opacity: 0; will-change: transform, opacity;
 }
