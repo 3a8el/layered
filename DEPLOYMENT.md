@@ -103,17 +103,31 @@ needed at all:
 ```powershell
 cd D:\Layered\backend
 Remove-Item -Recurse -Force $env:TEMP\layered-backend-staging -ErrorAction SilentlyContinue
-robocopy . $env:TEMP\layered-backend-staging /E /XD vendor .git /XF .env database.sqlite packages.php services.php config.php
+robocopy . $env:TEMP\layered-backend-staging /E /XF .env database.sqlite
+Remove-Item -Recurse -Force "$env:TEMP\layered-backend-staging\vendor" -ErrorAction SilentlyContinue
+Remove-Item -Force "$env:TEMP\layered-backend-staging\bootstrap\cache\packages.php" -ErrorAction SilentlyContinue
+Remove-Item -Force "$env:TEMP\layered-backend-staging\bootstrap\cache\services.php" -ErrorAction SilentlyContinue
+Remove-Item -Force "$env:TEMP\layered-backend-staging\bootstrap\cache\config.php" -ErrorAction SilentlyContinue
 cd $env:TEMP\layered-backend-staging
 tar -czf $env:TEMP\backend.tar.gz .
 cd D:\Layered\backend
 scp -i $env:USERPROFILE\.ssh\layered_deploy -P 65002 $env:TEMP\backend.tar.gz u987458845@145.223.105.33:~/backend.tar.gz
 ```
 
-> Robocopy's `/XF` matches filenames anywhere in the tree, not just the root,
-> so `packages.php`/`services.php`/`config.php` there correctly only ever
-> excludes the ones inside `bootstrap/cache/` — there's nowhere else in this
-> project those filenames appear.
+> **Don't use `/XD`/`/XF` for `vendor` or the `bootstrap/cache/*.php` files** —
+> both match by name *anywhere* in the tree, not just at the top level, and
+> this project has real collisions: `resources/views/vendor/mail/` (the
+> branded email theme) also contains a folder literally named `vendor`, and
+> `config/services.php` is a real, needed config file that shares a name with
+> the generated `bootstrap/cache/services.php`. Excluding by name silently
+> wiped out the wrong one both times this was tried. Copying everything and
+> then deleting the exact, fully-qualified paths afterward has no such
+> ambiguity — slower (`vendor/` gets copied before being deleted), but
+> unambiguous.
+>
+> `/XF .env database.sqlite` is safe as-is — both are exact filenames with no
+> collisions elsewhere in the project, and `/XF` matches whole filenames only
+> (`.env` doesn't also match `.env.example`).
 
 Then SSH in and extract it into the folder the subdomain expects
 (`domains/layered-eg.com/public_html/layered-backend`, with Laravel's own
