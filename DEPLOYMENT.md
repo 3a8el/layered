@@ -78,7 +78,7 @@ From `d:\Layered\backend` in your own terminal. **Git Bash** (paths like `/d/...
 
 ```bash
 cd /d/Layered/backend
-tar --exclude='./vendor' --exclude='./.env' --exclude='./database/database.sqlite' -czf /tmp/backend.tar.gz .
+tar --exclude='./vendor' --exclude='./.env' --exclude='./database/database.sqlite' --exclude='./bootstrap/cache/packages.php' --exclude='./bootstrap/cache/services.php' --exclude='./bootstrap/cache/config.php' -czf /tmp/backend.tar.gz .
 scp -P 65002 /tmp/backend.tar.gz u987458845@145.223.105.33:~/backend.tar.gz
 ```
 
@@ -86,15 +86,34 @@ scp -P 65002 /tmp/backend.tar.gz u987458845@145.223.105.33:~/backend.tar.gz
 > matches `resources/views/vendor/` (the published mail-theme views), silently
 > dropping the branded email templates from the upload. Anchoring to `./vendor`
 > limits it to Composer's own top-level folder.
+>
+> The `bootstrap/cache/*.php` excludes matter too — those are Laravel's
+> *compiled* provider/config cache, generated locally from a full `composer
+> install` (dev packages included, e.g. `laravel/pail`). Uploading them
+> overwrites the server's own production-only cache and breaks every `artisan`
+> command with `Class "Laravel\Pail\PailServiceProvider" not found` until
+> someone deletes them on the server and re-runs `config:cache`.
 
-**PowerShell** instead (Windows paths, `tar.exe`/`scp.exe` both ship with
-Windows 10/11 by default):
+**PowerShell** instead — plain `tar --exclude` is unreliable here (Windows'
+built-in `tar.exe` is actually `bsdtar`, whose exclude-pattern matching doesn't
+behave the same as GNU tar and has silently re-broken this before). Build a
+clean staging copy with `robocopy` first, then tar *that* with no excludes
+needed at all:
 
 ```powershell
 cd D:\Layered\backend
-tar --exclude='./vendor' --exclude='./.env' --exclude='./database/database.sqlite' -czf $env:TEMP\backend.tar.gz .
-scp -P 65002 $env:TEMP\backend.tar.gz u987458845@145.223.105.33:~/backend.tar.gz
+Remove-Item -Recurse -Force $env:TEMP\layered-backend-staging -ErrorAction SilentlyContinue
+robocopy . $env:TEMP\layered-backend-staging /E /XD vendor .git /XF .env database.sqlite packages.php services.php config.php
+cd $env:TEMP\layered-backend-staging
+tar -czf $env:TEMP\backend.tar.gz .
+cd D:\Layered\backend
+scp -i $env:USERPROFILE\.ssh\layered_deploy -P 65002 $env:TEMP\backend.tar.gz u987458845@145.223.105.33:~/backend.tar.gz
 ```
+
+> Robocopy's `/XF` matches filenames anywhere in the tree, not just the root,
+> so `packages.php`/`services.php`/`config.php` there correctly only ever
+> excludes the ones inside `bootstrap/cache/` — there's nowhere else in this
+> project those filenames appear.
 
 Then SSH in and extract it into the folder the subdomain expects
 (`domains/layered-eg.com/public_html/layered-backend`, with Laravel's own
