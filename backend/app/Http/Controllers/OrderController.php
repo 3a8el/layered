@@ -29,6 +29,7 @@ class OrderController extends Controller
             'items.*.quantity' => ['required', 'integer', 'min:1'],
             'email' => ['required', 'email'],
             'address_id' => ['nullable', 'integer', 'exists:addresses,id'],
+            'label' => ['nullable', 'string', 'max:255'],
             'neighborhood' => ['required_without:address_id', 'string', 'max:255'],
             'full_address' => ['required_without:address_id', 'string', 'max:255'],
             'floor_apartment' => ['nullable', 'string', 'max:255'],
@@ -55,10 +56,12 @@ class OrderController extends Controller
             $address = $user->addresses()->findOrFail($data['address_id']);
         } elseif ($request->boolean('save_address')) {
             $address = $user->addresses()->create([
+                'label' => $data['label'] ?? null,
                 'neighborhood' => $data['neighborhood'],
                 'full_address' => $data['full_address'],
                 'floor_apartment' => $data['floor_apartment'] ?? null,
                 'phone' => $data['phone'],
+                'is_default' => $user->addresses()->doesntExist(),
             ]);
         }
 
@@ -100,9 +103,19 @@ class OrderController extends Controller
         return response()->json($this->transform($order->load('items')), 201);
     }
 
+    /* #LYR-{year}{month}{monthly sequence, zero-padded to 3 digits}
+       e.g. #LYR-17001 = year 1 (2026, the business's first year) +
+       month 7 (July) + the 1st order placed that month. */
     private function nextOrderNumber(): string
     {
-        return '#'.str_pad((string) (Order::count() + 1), 4, '0', STR_PAD_LEFT);
+        $now = now();
+        $yearIndex = $now->year - 2026 + 1;
+
+        $monthlySequence = Order::whereYear('created_at', $now->year)
+            ->whereMonth('created_at', $now->month)
+            ->count() + 1;
+
+        return sprintf('#LYR-%d%d%03d', $yearIndex, $now->month, $monthlySequence);
     }
 
     private function transform(Order $order): array

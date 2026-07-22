@@ -55,15 +55,40 @@ function renderRelatedProducts(allProducts, currentId) {
   wireMenuItemLinks(grid);
 }
 
+/* Same 3D press feel as attachPress() (nav/qty buttons), but the
+   active tab stays pressed down (y: 0) instead of springing back
+   up on mouseleave. */
+const TAB_REST = -5;
+
 function wireTabs() {
   const buttons = document.querySelectorAll('.product-tabs__btn');
 
   buttons.forEach(btn => {
+    const face = btn.querySelector('.product-tabs__btn-face');
+    gsap.set(face, { y: btn.classList.contains('is-active') ? 0 : TAB_REST });
+
+    btn.addEventListener('mouseenter', () => {
+      if (!btn.classList.contains('is-active')) gsap.to(face, { y: TAB_REST / 2, duration: 0.2, ease: SMOOTH, overwrite: true });
+    });
+    btn.addEventListener('mouseleave', () => {
+      if (!btn.classList.contains('is-active')) gsap.to(face, { y: TAB_REST, duration: 0.35, ease: BOUNCE, overwrite: true });
+    });
+    btn.addEventListener('mousedown', () => {
+      if (!btn.classList.contains('is-active')) gsap.to(face, { y: 0, duration: 0.12, ease: 'power2.in', overwrite: true });
+    });
+    btn.addEventListener('mouseup', () => {
+      if (!btn.classList.contains('is-active')) gsap.to(face, { y: TAB_REST, duration: 0.4, ease: BOUNCE, overwrite: true });
+    });
+
     btn.addEventListener('click', () => {
-      buttons.forEach(b => b.classList.remove('is-active'));
+      buttons.forEach(b => {
+        b.classList.remove('is-active');
+        if (b !== btn) gsap.to(b.querySelector('.product-tabs__btn-face'), { y: TAB_REST, duration: 0.3, ease: BOUNCE, overwrite: true });
+      });
       document.querySelectorAll('.product-tabs__panel').forEach(p => p.classList.remove('is-active'));
 
       btn.classList.add('is-active');
+      gsap.to(face, { y: 0, duration: 0.3, ease: BOUNCE, overwrite: true });
       document.querySelector(`.product-tabs__panel[data-panel="${btn.dataset.tab}"]`).classList.add('is-active');
     });
   });

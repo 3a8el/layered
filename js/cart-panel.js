@@ -17,7 +17,8 @@ function updateCartCountdown() {
   if (cartCountdownInterval) clearInterval(cartCountdownInterval);
   if (!cutoff) return;
 
-  const cutoffLabel = cutoff.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const cutoffLabel = cutoff.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' });
+  const CLOSING_SOON_MS = 120 * 60 * 1000;
 
   const tick = () => {
     const diff = cutoff - new Date();
@@ -25,6 +26,7 @@ function updateCartCountdown() {
     if (diff <= 0) {
       countdownEl.textContent = '00:00';
       titleEl.textContent = 'The Kitchen Is Closed';
+      titleEl.classList.remove('is-hidden');
       subEl.textContent = 'Orders placed now ship the day after tomorrow.';
       clearInterval(cartCountdownInterval);
       return;
@@ -34,8 +36,11 @@ function updateCartCountdown() {
     const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
     const ss = String(totalSeconds % 60).padStart(2, '0');
     countdownEl.textContent = `${mm}:${ss}`;
-    titleEl.textContent = 'The Kitchen Closes Soon!';
     subEl.textContent = `Order by ${cutoffLabel} tonight for tomorrow's delivery.`;
+
+    const isClosingSoon = diff < CLOSING_SOON_MS;
+    titleEl.classList.toggle('is-hidden', !isClosingSoon);
+    if (isClosingSoon) titleEl.textContent = 'The Kitchen Closes Soon!';
   };
 
   tick();

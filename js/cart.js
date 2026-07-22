@@ -51,7 +51,25 @@ function clearCart() {
   saveCart({});
 }
 
-/* "6:00 PM" -> a Date for that time today */
+/* Builds a Date for hour:minute today in Africa/Cairo time — correct
+   regardless of the visitor's own browser timezone. */
+function getEgyptTimeToday(hour, minute) {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+  }).formatToParts(now).reduce((acc, p) => { acc[p.type] = p.value; return acc; }, {});
+
+  const egyptNowAsUTC = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+  const offsetMs = egyptNowAsUTC - now.getTime();
+
+  const targetAsEgyptWallClock = Date.UTC(parts.year, parts.month - 1, parts.day, hour, minute, 0);
+  return new Date(targetAsEgyptWallClock - offsetMs);
+}
+
+/* "6:00 PM" -> a Date for that time today, interpreted as Egypt time
+   (the kitchen's actual clock) */
 function parseTimeToday(timeStr) {
   const match = String(timeStr).match(/(\d+):(\d+)\s*(AM|PM)/i);
   if (!match) return null;
@@ -62,9 +80,7 @@ function parseTimeToday(timeStr) {
   if (ampm.toUpperCase() === 'PM' && h !== 12) h += 12;
   if (ampm.toUpperCase() === 'AM' && h === 12) h = 0;
 
-  const d = new Date();
-  d.setHours(h, m, 0, 0);
-  return d;
+  return getEgyptTimeToday(h, m);
 }
 
 /* Kitchen closes at the earliest last-order time among cart items */

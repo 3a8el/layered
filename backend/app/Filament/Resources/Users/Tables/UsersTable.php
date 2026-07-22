@@ -17,6 +17,10 @@ class UsersTable
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
+                TextColumn::make('id')
+                    ->label('ID')
+                    ->sortable()
+                    ->copyable(),
                 TextColumn::make('name')
                     ->searchable(['first_name', 'last_name']),
                 TextColumn::make('email')

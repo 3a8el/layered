@@ -38,6 +38,20 @@ gsap.to(badge, {
 });
 
 /* ═══════════════════════════════════════════════════════
+   4. BADGE FRAME FLICKER
+   Alternates the two nearly-identical star frames every
+   second for a hand-drawn, "electric" animated feel.
+═══════════════════════════════════════════════════════ */
+const badgeFrames = badge.querySelectorAll('.hero__badge-frame');
+if (badgeFrames.length === 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let activeFrame = 0;
+  setInterval(() => {
+    activeFrame = 1 - activeFrame;
+    badgeFrames.forEach((frame, i) => frame.classList.toggle('is-visible', i === activeFrame));
+  }, 1000);
+}
+
+/* ═══════════════════════════════════════════════════════
    4. MENU INTERACTIONS + SCROLL ANIMATIONS
    Menu items are injected by products.js — wait for the
    'menu:rendered' event before wiring qty buttons and

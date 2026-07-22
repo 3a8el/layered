@@ -11,7 +11,12 @@ function renderNavMenuAccount() {
   const user = getUser();
 
   if (!user) {
-    account.innerHTML = `<button type="button" class="nav-menu-panel__signin" id="navMenuSignIn">Sign In</button>`;
+    account.innerHTML = `
+      <button type="button" class="nav-menu-panel__signin" id="navMenuSignIn">
+        <span class="product-tabs__btn-face">Sign In</span>
+        <span class="product-tabs__btn-base"></span>
+      </button>
+    `;
     document.getElementById('navMenuSignIn').addEventListener('click', openAuthModal);
     return;
   }
@@ -61,24 +66,42 @@ function initNavMenuPanel() {
   });
 }
 
-/* ─── SIGN-IN / CREATE ACCOUNT MODAL ───────────────────── */
-let authMode = 'signin'; // 'signin' | 'register'
+/* ─── SIGN-IN / CREATE ACCOUNT / FORGOT PASSWORD MODAL ─── */
+let authMode = 'signin'; // 'signin' | 'register' | 'forgot'
 
 function setAuthMode(mode) {
   authMode = mode;
   const isRegister = mode === 'register';
+  const isForgot = mode === 'forgot';
 
-  document.getElementById('authModalTitle').textContent = isRegister ? 'Create Account' : 'Sign In';
-  document.getElementById('authModalSubtitle').textContent = isRegister
-    ? 'Just a few details and you’re in.'
-    : 'Welcome back — sign in to your account.';
+  document.getElementById('authModalTitle').textContent = isForgot ? 'Reset Password' : isRegister ? 'Create Account' : 'Sign In';
+  document.getElementById('authModalSubtitle').textContent = isForgot
+    ? 'Enter your email and we’ll send you a link to reset your password.'
+    : isRegister
+      ? 'Just a few details and you’re in.'
+      : 'Welcome back — sign in to your account.';
+
   document.getElementById('authNameRow').style.display = isRegister ? '' : 'none';
   document.getElementById('authFirstName').required = isRegister;
   document.getElementById('authLastName').required = isRegister;
-  document.getElementById('authSubmitBtn').textContent = isRegister ? 'Create Account' : 'Sign In';
-  document.getElementById('authModalToggle').textContent = isRegister
-    ? 'Already have an account? Sign in'
-    : 'New here? Create an account';
+
+  const passwordInput = document.getElementById('authPassword');
+  passwordInput.style.display = isForgot ? 'none' : '';
+  passwordInput.required = !isForgot;
+
+  document.getElementById('authForgotLink').style.display = mode === 'signin' ? '' : 'none';
+
+  // Reset any "link sent" state left over from a previous forgot-password submit.
+  document.getElementById('authEmail').disabled = false;
+  const submitBtn = document.getElementById('authSubmitBtn');
+  submitBtn.disabled = false;
+  submitBtn.querySelector('.product-tabs__btn-face').textContent = isForgot ? 'Send Reset Link' : isRegister ? 'Create Account' : 'Sign In';
+
+  document.getElementById('authModalToggle').textContent = isForgot
+    ? 'Back to Sign In'
+    : isRegister
+      ? 'Already have an account? Sign in'
+      : 'New here? Create an account';
   showAuthError('');
 }
 
@@ -101,10 +124,11 @@ function closeAuthModal() {
 }
 
 function initAuthModal() {
-  const modal    = document.getElementById('authModal');
-  const backdrop = document.getElementById('authModalBackdrop');
-  const form     = document.getElementById('authForm');
-  const toggle   = document.getElementById('authModalToggle');
+  const modal      = document.getElementById('authModal');
+  const backdrop   = document.getElementById('authModalBackdrop');
+  const form       = document.getElementById('authForm');
+  const toggle     = document.getElementById('authModalToggle');
+  const forgotLink = document.getElementById('authForgotLink');
   if (!modal) return;
 
   backdrop.addEventListener('click', closeAuthModal);
@@ -113,19 +137,29 @@ function initAuthModal() {
   });
 
   toggle.addEventListener('click', () => {
-    setAuthMode(authMode === 'signin' ? 'register' : 'signin');
+    setAuthMode(authMode === 'forgot' ? 'signin' : authMode === 'signin' ? 'register' : 'signin');
   });
+
+  forgotLink.addEventListener('click', () => setAuthMode('forgot'));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     showAuthError('');
 
     const email = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPassword').value;
     const submitBtn = document.getElementById('authSubmitBtn');
 
     submitBtn.disabled = true;
     try {
+      if (authMode === 'forgot') {
+        await apiFetch('/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
+        document.getElementById('authModalSubtitle').textContent = 'If that email exists, a reset link is on its way — check your inbox.';
+        document.getElementById('authEmail').disabled = true;
+        submitBtn.querySelector('.product-tabs__btn-face').textContent = 'Link Sent';
+        return;
+      }
+
+      const password = document.getElementById('authPassword').value;
       if (authMode === 'register') {
         const firstName = document.getElementById('authFirstName').value.trim();
         const lastName = document.getElementById('authLastName').value.trim();
@@ -137,7 +171,6 @@ function initAuthModal() {
       closeAuthModal();
     } catch (error) {
       showAuthError(firstApiError(error));
-    } finally {
       submitBtn.disabled = false;
     }
   });

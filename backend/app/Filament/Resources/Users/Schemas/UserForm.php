@@ -13,6 +13,11 @@ class UserForm
     {
         return $schema
             ->components([
+                TextInput::make('id')
+                    ->label('User ID')
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->visibleOn('edit'),
                 TextInput::make('first_name')
                     ->required(),
                 TextInput::make('last_name')

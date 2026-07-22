@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['country', 'city', 'neighborhood', 'full_address', 'floor_apartment', 'phone', 'is_default'])]
+#[Fillable(['label', 'country', 'city', 'neighborhood', 'full_address', 'floor_apartment', 'phone', 'is_default'])]
 class Address extends Model
 {
     protected function casts(): array

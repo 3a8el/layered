@@ -73,12 +73,22 @@ hosts do this automatically within a few minutes of a new subdomain resolving).
 
 ## 3. Package and upload the backend
 
-From `d:\Layered\backend` in your own terminal:
+From `d:\Layered\backend` in your own terminal. **Git Bash** (paths like `/d/...`,
+`/tmp/...`):
 
 ```bash
 cd /d/Layered/backend
 tar --exclude='vendor' --exclude='.env' --exclude='database/database.sqlite' -czf /tmp/backend.tar.gz .
 scp -P 65002 /tmp/backend.tar.gz u987458845@145.223.105.33:~/backend.tar.gz
+```
+
+**PowerShell** instead (Windows paths, `tar.exe`/`scp.exe` both ship with
+Windows 10/11 by default):
+
+```powershell
+cd D:\Layered\backend
+tar --exclude='vendor' --exclude='.env' --exclude='database/database.sqlite' -czf $env:TEMP\backend.tar.gz .
+scp -P 65002 $env:TEMP\backend.tar.gz u987458845@145.223.105.33:~/backend.tar.gz
 ```
 
 Then SSH in and extract it into the folder the subdomain expects
@@ -110,6 +120,18 @@ EOF
 ```
 
 ## 4. Install dependencies and configure `.env`
+
+This host's default `php`/`composer` on `PATH` resolve to PHP 8.2, but this app
+needs 8.3+ (Laravel and Filament both declare that minimum). CloudLinux hosts
+like this one keep every version side-by-side under `/opt/alt/phpNN/` — set
+these aliases once per SSH session (re-run if you reconnect later):
+
+```bash
+alias php=/opt/alt/php85/usr/bin/php
+alias composer='/opt/alt/php85/usr/bin/php /usr/local/bin/composer'
+```
+
+Then:
 
 ```bash
 composer install --no-dev --optimize-autoloader
@@ -192,13 +214,29 @@ continuing — the frontend's real document root might be named differently.
 If there's a placeholder/parking page already in that folder, clear it before
 uploading.
 
-From `d:\Layered` (repo root, not `backend/`):
+> **Watch out**: `layered-backend/` (the whole Laravel app) also lives inside
+> this same `public_html` folder, because of the per-domain layout forced in
+> step 2. If you're clearing old content here, exclude `layered-backend` from
+> whatever you delete/move — sweeping it up by accident (e.g. `mv public_html/*
+> somewhere/`) takes down the live API until it's moved back.
+
+From `d:\Layered` (repo root, not `backend/`). **Git Bash**:
 
 ```bash
 cd /d/Layered
 tar --exclude='backend' --exclude='tools' --exclude='.claude' --exclude='DEPLOYMENT.md' -czf /tmp/frontend.tar.gz .
 scp -P 65002 /tmp/frontend.tar.gz u987458845@145.223.105.33:~/frontend.tar.gz
 ssh -p 65002 u987458845@145.223.105.33 "tar -xzf ~/frontend.tar.gz -C ~/domains/layered-eg.com/public_html && rm ~/frontend.tar.gz"
+```
+
+**PowerShell** instead (note the `-i` key path — password auth doesn't work for
+this account, learned the hard way in step 3):
+
+```powershell
+cd D:\Layered
+tar --exclude='backend' --exclude='tools' --exclude='.claude' --exclude='DEPLOYMENT.md' -czf $env:TEMP\frontend.tar.gz .
+scp -i $env:USERPROFILE\.ssh\layered_deploy -P 65002 $env:TEMP\frontend.tar.gz u987458845@145.223.105.33:~/frontend.tar.gz
+ssh -i $env:USERPROFILE\.ssh\layered_deploy -p 65002 u987458845@145.223.105.33 "tar -xzf ~/frontend.tar.gz -C ~/domains/layered-eg.com/public_html && rm ~/frontend.tar.gz"
 ```
 
 ---
@@ -216,6 +254,44 @@ ssh -p 65002 u987458845@145.223.105.33 "tar -xzf ~/frontend.tar.gz -C ~/domains/
 
 ## Future updates
 
-There's no CI/CD here — for now, repeat steps 3–6 (backend) or step 7 (frontend)
-for any future change. Worth setting up a git repo + a simpler `git pull` deploy
-flow once this is stable, rather than re-tarring the whole app every time.
+There's no CI/CD here — for now, updates go up via `scp`. Two patterns:
+
+### A single file changed
+
+Fastest and safest — upload it directly to its exact path. Example (from
+PowerShell, `D:\Layered\backend`):
+
+```powershell
+scp -i $env:USERPROFILE\.ssh\layered_deploy -P 65002 app\Http\Controllers\ProductController.php u987458845@145.223.105.33:~/domains/layered-eg.com/public_html/layered-backend/app/Http/Controllers/ProductController.php
+```
+
+Swap the local/remote paths for whatever file actually changed — same relative
+path on both ends.
+
+### Multiple files / broader change
+
+**Frontend** — re-run the tar+scp+extract from step 7 as-is. It only ever
+contains frontend files (`backend/`, `tools/`, `.claude/` excluded), so it's
+safe to run anytime and can't touch `layered-backend/`.
+
+**Backend** — re-run the tar+scp+extract from step 3 (same exclusions:
+`vendor/`, `.env`, `database/database.sqlite` — never overwrite those, they
+hold live secrets/data). Then, only as needed:
+
+```bash
+# only if composer.json/composer.lock changed:
+composer install --no-dev --optimize-autoloader
+
+# only if there are new migrations:
+php artisan migrate --force
+
+# after ANY backend code change — stale cache = old behavior still running:
+php artisan config:cache
+php artisan route:cache
+```
+
+Remember the PHP alias from step 4 (`alias php=/opt/alt/php85/usr/bin/php` etc.)
+doesn't persist across SSH sessions — re-set it each time you reconnect.
+
+Worth setting up a real git repo + a `git pull`-based deploy once this is
+stable, rather than re-tarring by hand each time.

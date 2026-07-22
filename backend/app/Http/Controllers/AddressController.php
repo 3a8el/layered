@@ -16,6 +16,7 @@ class AddressController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
+            'label' => ['nullable', 'string', 'max:255'],
             'neighborhood' => ['required', 'string', 'max:255'],
             'full_address' => ['required', 'string', 'max:255'],
             'floor_apartment' => ['nullable', 'string', 'max:255'],
@@ -25,8 +26,12 @@ class AddressController extends Controller
 
         $user = $request->user();
 
-        if (! empty($data['is_default'])) {
+        // The first address a user saves has nothing to be "default" relative
+        // to, so it may as well be one — avoids an address book that silently
+        // has no default until the user thinks to set one.
+        if (! empty($data['is_default']) || $user->addresses()->doesntExist()) {
             $user->addresses()->update(['is_default' => false]);
+            $data['is_default'] = true;
         }
 
         $address = $user->addresses()->create($data);
@@ -39,6 +44,7 @@ class AddressController extends Controller
         abort_unless($address->user_id === $request->user()->id, 403);
 
         $data = $request->validate([
+            'label' => ['nullable', 'string', 'max:255'],
             'neighborhood' => ['sometimes', 'string', 'max:255'],
             'full_address' => ['sometimes', 'string', 'max:255'],
             'floor_apartment' => ['nullable', 'string', 'max:255'],
@@ -59,7 +65,14 @@ class AddressController extends Controller
     {
         abort_unless($address->user_id === $request->user()->id, 403);
 
+        $user = $request->user();
+        $wasDefault = $address->is_default;
         $address->delete();
+
+        // Leaving no default behind would silently break checkout prefill.
+        if ($wasDefault) {
+            $user->addresses()->latest()->first()?->update(['is_default' => true]);
+        }
 
         return response()->json(['message' => 'Address deleted.']);
     }

@@ -29,8 +29,56 @@ function getFlyoutTop() {
   return navbar ? navbar.getBoundingClientRect().bottom + 16 : 0;
 }
 
+/* The navbar is always position:fixed now, so on pages with no hero
+   behind it (.page-nav wraps it instead) something has to reserve
+   the vertical space it would otherwise occupy. */
+function reserveNavbarSpace() {
+  const pageNav = document.querySelector('.page-nav');
+  const navbar  = document.getElementById('navbar');
+  if (!pageNav || !navbar) return;
+  pageNav.style.height = `${navbar.getBoundingClientRect().bottom + 16}px`;
+}
+
+/* ─── SCROLL SHOW/HIDE ──────────────────────────────────
+   Hides the navbar while scrolling down, brings it back the
+   moment the user scrolls up (or is near the top). Paused
+   while a flyout anchored to the navbar is open. */
+function initNavbarScrollHide(navbar) {
+  const REVEAL_ZONE = 80; // px from top where the navbar always stays visible
+  let lastY = window.scrollY;
+  let hidden = false;
+
+  const anyPanelOpen = () =>
+    document.querySelector('.cart-panel.is-open, .nav-menu-panel.is-open, .auth-modal.is-open');
+
+  const show = () => {
+    if (!hidden) return;
+    hidden = false;
+    gsap.to(navbar, { y: 0, duration: 0.35, ease: SMOOTH, overwrite: true });
+  };
+
+  const hide = () => {
+    if (hidden) return;
+    hidden = true;
+    const hideBy = navbar.getBoundingClientRect().height + parseFloat(getComputedStyle(navbar).top || 0) + 24;
+    gsap.to(navbar, { y: -hideBy, duration: 0.3, ease: SMOOTH, overwrite: true });
+  };
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+
+    if (!anyPanelOpen()) {
+      if (y <= REVEAL_ZONE || y < lastY) show();
+      else if (y > lastY) hide();
+    }
+
+    lastY = y;
+  }, { passive: true });
+}
+
 /* ─── NAVBAR INIT ─────────────────────────────────────── */
 function initNavbar() {
+  const navbar    = document.getElementById('navbar');
   const menuBtn   = document.getElementById('menuBtn');
   const cartBtn   = document.getElementById('cartBtn');
   const hamburger = document.getElementById('hamburger');
@@ -45,6 +93,10 @@ function initNavbar() {
 
   menuBtn.addEventListener('mouseenter', () => hamburger.classList.add('is-hovered'));
   menuBtn.addEventListener('mouseleave', () => hamburger.classList.remove('is-hovered'));
+
+  reserveNavbarSpace();
+  window.addEventListener('resize', reserveNavbarSpace);
+  initNavbarScrollHide(navbar);
 }
 
 initNavbar();

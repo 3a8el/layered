@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,6 +33,33 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('register', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
+        });
+
+        RateLimiter::for('password-reset', function (Request $request) {
+            return Limit::perMinute(5)->by(strtolower((string) $request->input('email')).'|'.$request->ip());
+        });
+
+        // The reset email needs to link to the static frontend's own page,
+        // not a Laravel web route — this app doesn't have any Blade views.
+        $resetUrl = function ($notifiable, string $token): string {
+            $frontendUrl = rtrim(config('app.frontend_url'), '/');
+            $email = urlencode($notifiable->getEmailForPasswordReset());
+
+            return "{$frontendUrl}/reset-password.html?token={$token}&email={$email}";
+        };
+
+        ResetPassword::createUrlUsing($resetUrl);
+
+        ResetPassword::toMailUsing(function ($notifiable, string $token) use ($resetUrl) {
+            $expiryMinutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
+
+            return (new MailMessage)
+                ->subject('Reset your Layered password')
+                ->greeting("Hi {$notifiable->first_name},")
+                ->line("We got a request to reset the password on your Layered account. If that was you, tap the button below to choose a new one.")
+                ->action('Reset Password', $resetUrl($notifiable, $token))
+                ->line("This link expires in {$expiryMinutes} minutes.")
+                ->line("If you didn't request this, no action is needed — your password is unchanged.");
         });
     }
 }

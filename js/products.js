@@ -88,6 +88,34 @@ function createMenuItem(product) {
    (related-products grid + the single-product qty control).
 ────────────────────────────────────────────────────────── */
 
+/* Flies a clone of the product thumbnail from the plus button to the
+   cart icon on add-to-cart, then gives the cart icon a little pop. */
+function flyToCart(sourceEl, imageUrl) {
+  const cartBtn = document.getElementById('cartBtn');
+  if (!cartBtn || !imageUrl) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const startRect = sourceEl.getBoundingClientRect();
+  const endRect = cartBtn.getBoundingClientRect();
+  const startX = startRect.left + startRect.width / 2;
+  const startY = startRect.top + startRect.height / 2;
+  const endX = endRect.left + endRect.width / 2;
+  const endY = endRect.top + endRect.height / 2;
+
+  const flyer = document.createElement('img');
+  flyer.src = imageUrl;
+  flyer.className = 'fly-to-cart';
+  flyer.alt = '';
+  document.body.appendChild(flyer);
+
+  gsap.set(flyer, { xPercent: -50, yPercent: -50, x: startX, y: startY, scale: 0.9, opacity: 1 });
+
+  gsap.timeline({ onComplete: () => flyer.remove() })
+    .to(flyer, { x: endX, y: endY - 50, scale: 0.35, duration: 0.45, ease: 'power1.out' })
+    .to(flyer, { y: endY, scale: 0.1, opacity: 0, duration: 0.18, ease: 'power1.in' })
+    .to(cartBtn.querySelector('.nav-btn__face'), { scale: 1.15, duration: 0.12, ease: 'power2.out', yoyo: true, repeat: 1 }, '-=0.15');
+}
+
 function wireQtyButtons(root = document) {
   root.querySelectorAll('.qty-control').forEach(control => {
     const minus = control.querySelector('.qty-btn--minus');
@@ -103,6 +131,7 @@ function wireQtyButtons(root = document) {
     };
 
     plus.addEventListener('click', () => {
+      flyToCart(plus.querySelector('.qty-btn__face'), meta.image);
       setCartQty(id, getCartQty(id) + 1, meta);
     });
 

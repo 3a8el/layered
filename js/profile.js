@@ -33,14 +33,11 @@ function renderProfileHeader(user) {
   document.getElementById('profileBadge').textContent = user.badge;
 }
 
-function renderProfileDetails(user, defaultAddress) {
+function renderProfileDetails(user) {
   document.getElementById('detailName').textContent = user.name || '—';
   document.getElementById('detailPhone').textContent = user.phone || '—';
   document.getElementById('detailEmail').textContent = user.email || '—';
   document.getElementById('detailBirthday').textContent = formatBirthday(user.birthday);
-  document.getElementById('detailAddress').textContent = defaultAddress
-    ? `${defaultAddress.full_address}, ${defaultAddress.neighborhood}`
-    : '—';
 }
 
 async function renderOrders() {
@@ -75,20 +72,136 @@ async function renderOrders() {
   });
 }
 
-async function renderProfile() {
+function renderProfile() {
   const user = getUser();
   if (!user) return;
   renderProfileHeader(user);
+  renderProfileDetails(user);
+}
 
-  let addresses = [];
+/* ─── MY ADDRESSES ──────────────────────────────────────── */
+let profileAddresses = [];
+let editingAddressId = null;
+
+function addressCardHtml(address) {
+  return `
+    <div class="profile__address-card" data-id="${address.id}">
+      <div class="profile__address-body">
+        <span class="profile__address-label">
+          ${address.label || 'Address'}
+          ${address.is_default ? '<span class="address-option__default-badge">Default</span>' : ''}
+        </span>
+        <span class="profile__address-detail">${address.full_address}, ${address.neighborhood}${address.floor_apartment ? ', ' + address.floor_apartment : ''}</span>
+        <span class="profile__address-detail">${address.phone}</span>
+      </div>
+      <div class="profile__address-actions">
+        ${address.is_default ? '' : '<button type="button" class="profile__address-action" data-action="default">Set Default</button>'}
+        <button type="button" class="profile__address-action" data-action="edit">Edit</button>
+        <button type="button" class="profile__address-action profile__address-action--danger" data-action="delete">Delete</button>
+      </div>
+    </div>
+  `;
+}
+
+async function renderAddresses() {
+  const list = document.getElementById('addressesList');
+  const empty = document.getElementById('addressesEmpty');
+
   try {
-    addresses = await apiFetch('/addresses');
+    profileAddresses = await apiFetch('/addresses');
   } catch {
-    // No saved addresses yet, or request failed — show '—' for the address field.
+    profileAddresses = [];
   }
-  const defaultAddress = addresses.find(a => a.is_default) || addresses[0] || null;
 
-  renderProfileDetails(user, defaultAddress);
+  empty.classList.toggle('is-visible', profileAddresses.length === 0);
+  list.innerHTML = profileAddresses.map(addressCardHtml).join('');
+}
+
+function showAddressFormError(message) {
+  const el = document.getElementById('addressFormError');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle('is-visible', Boolean(message));
+}
+
+function openAddressModal(address = null) {
+  editingAddressId = address ? address.id : null;
+  document.getElementById('addressModalTitle').textContent = address ? 'Edit Address' : 'Add Address';
+  document.getElementById('addressFormLabel').value = address?.label || '';
+  document.getElementById('addressFormNeighborhood').value = address?.neighborhood || '';
+  document.getElementById('addressFormFullAddress').value = address?.full_address || '';
+  document.getElementById('addressFormFloorApartment').value = address?.floor_apartment || '';
+  document.getElementById('addressFormPhone').value = address?.phone || '';
+  document.getElementById('addressFormDefault').checked = address?.is_default || false;
+  showAddressFormError('');
+  document.getElementById('addressModal').classList.add('is-open');
+}
+
+function closeAddressModal() {
+  document.getElementById('addressModal').classList.remove('is-open');
+}
+
+function wireAddressModal() {
+  document.getElementById('addAddressBtn').addEventListener('click', () => openAddressModal());
+  document.getElementById('addressModalBackdrop').addEventListener('click', closeAddressModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAddressModal();
+  });
+
+  document.getElementById('addressForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showAddressFormError('');
+    const submitBtn = document.getElementById('addressFormSubmitBtn');
+
+    const payload = {
+      label: document.getElementById('addressFormLabel').value.trim(),
+      neighborhood: document.getElementById('addressFormNeighborhood').value,
+      full_address: document.getElementById('addressFormFullAddress').value.trim(),
+      floor_apartment: document.getElementById('addressFormFloorApartment').value.trim(),
+      phone: document.getElementById('addressFormPhone').value.trim(),
+      is_default: document.getElementById('addressFormDefault').checked,
+    };
+
+    submitBtn.disabled = true;
+    try {
+      if (editingAddressId) {
+        await apiFetch(`/addresses/${editingAddressId}`, { method: 'PUT', body: JSON.stringify(payload) });
+      } else {
+        await apiFetch('/addresses', { method: 'POST', body: JSON.stringify(payload) });
+      }
+      closeAddressModal();
+      await renderAddresses();
+    } catch (error) {
+      showAddressFormError(firstApiError(error));
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('addressesList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const card = btn.closest('.profile__address-card');
+    const id = Number(card.dataset.id);
+    const address = profileAddresses.find(a => a.id === id);
+    if (!address) return;
+
+    try {
+      if (btn.dataset.action === 'edit') {
+        openAddressModal(address);
+        return;
+      }
+      if (btn.dataset.action === 'delete') {
+        if (!confirm(`Delete "${address.label || 'this address'}"?`)) return;
+        await apiFetch(`/addresses/${id}`, { method: 'DELETE' });
+      } else if (btn.dataset.action === 'default') {
+        await apiFetch(`/addresses/${id}`, { method: 'PUT', body: JSON.stringify({ is_default: true }) });
+      }
+      await renderAddresses();
+    } catch (error) {
+      alert(firstApiError(error));
+    }
+  });
 }
 
 /* ─── EDIT DETAILS MODAL ───────────────────────────────── */
@@ -135,7 +248,6 @@ function wireEditModal() {
         first_name: document.getElementById('editFirstName').value.trim(),
         last_name: document.getElementById('editLastName').value.trim(),
         phone: document.getElementById('editPhone').value.trim(),
-        email: document.getElementById('editEmail').value.trim(),
         birthday: document.getElementById('editBirthday').value,
       });
       closeEditModal();
@@ -156,7 +268,9 @@ function initProfilePage() {
 
   renderProfile();
   renderOrders();
+  renderAddresses();
   wireEditModal();
+  wireAddressModal();
 
   document.getElementById('profileSignOut').addEventListener('click', async () => {
     await signOut();
