@@ -29,6 +29,20 @@ function getFlyoutTop() {
   return navbar ? navbar.getBoundingClientRect().bottom + 16 : 0;
 }
 
+/* The navbar's own left/right edges are a fixed 5% only up to the point
+   its max-width:1400px caps out -- past that (e.g. wide desktop monitors)
+   it stays centered while a flyout pinned to a bare "5%"/"left" would
+   drift out of alignment with it. Anchor to the navbar's real edges instead. */
+function getFlyoutLeft() {
+  const navbar = document.getElementById('navbar');
+  return navbar ? navbar.getBoundingClientRect().left : 0;
+}
+
+function getFlyoutRight() {
+  const navbar = document.getElementById('navbar');
+  return navbar ? window.innerWidth - navbar.getBoundingClientRect().right : 0;
+}
+
 /* The navbar is always position:fixed now, so on pages with no hero
    behind it (.page-nav wraps it instead) something has to reserve
    the vertical space it would otherwise occupy. */

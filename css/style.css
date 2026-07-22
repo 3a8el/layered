@@ -169,7 +169,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .hero__badge {
   position: absolute;
   right: 7%; top: 50%; transform: translateY(-50%);
-  width: 208px;
+  width: 215px;
   aspect-ratio: 230 / 231;
   opacity: 0; will-change: transform, opacity;
 }
@@ -223,6 +223,8 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
 .hero__badge-line--bottom {
   letter-spacing: 0.53em;
+  margin-right: -0.53em; /* letter-spacing adds a trailing gap after the last
+                             character too, which skews centered text right */
 }
 
 /* ─── TAGLINE ─────────────────────────────────────────── */
@@ -2462,7 +2464,9 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   left: 23px;
   right: 23px;
   width: calc(100% - 46px);
-  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
   border-radius: 2px;
 }
 
@@ -2682,8 +2686,54 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   bottom: 40px;
   left: -60px;
   width: 170px;
+  aspect-ratio: 230 / 231;
   z-index: 3;
+}
+
+.story-values__premium-badge-inner {
+  position: absolute;
+  inset: 0;
   transform: rotate(-6deg);
+}
+
+/* Same two nearly-identical star frames as the hero badge, hard-swapped
+   for the same fast, snapping "electric" flicker -- see initFrameFlicker(). */
+.story-values__premium-badge-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+}
+
+.story-values__premium-badge-frame.is-visible { opacity: 1; }
+
+.story-values__premium-badge-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.story-values__premium-badge-icon {
+  width: auto;
+  height: 34px;
+}
+
+.story-values__premium-badge-text {
+  font-family: 'Brodaers', sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  color: #5C1123;
+  text-transform: uppercase;
+  line-height: 1.2;
+  max-width: 78%;
 }
 
 .story-values__sprinkles {
@@ -2738,7 +2788,16 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   .story-values__list { gap: 30px; }
   .story-values__item { font-size: 22px; }
 
-  .story-values__premium-badge { width: 100px; left: -20px; bottom: -20px; }
+  .story-values__premium-badge {
+    width: 100px;
+    left: -20px;
+    top: -54px;
+    bottom: auto;
+    z-index: 1; /* .story-values__title is z-index:2, stays on top */
+  }
+  .story-values__premium-badge-icon { width: auto; height: 22px; }
+  .story-values__premium-badge-text { font-size: 11px; }
+
   .story-values__sprinkles { width: 90px; height: 90px; right: -20px; top: 10%; }
   .story-values__sprinkle-icon { width: 22px; }
 

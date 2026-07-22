@@ -48,9 +48,14 @@ function initResetPasswordPage() {
       });
 
       document.getElementById('resetTitle').textContent = 'Password Reset';
-      document.getElementById('resetSubtitle').textContent = 'Your password has been updated — sign in with it below.';
       document.getElementById('resetForm').style.display = 'none';
-      openAuthModal();
+
+      if (getUser()) {
+        document.getElementById('resetSubtitle').textContent = 'Your password has been updated.';
+      } else {
+        document.getElementById('resetSubtitle').textContent = 'Your password has been updated — sign in with it below.';
+        openAuthModal();
+      }
     } catch (error) {
       showResetError(firstApiError(error));
       submitBtn.disabled = false;

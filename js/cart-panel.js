@@ -94,6 +94,11 @@ function positionCartPanel() {
   const panel = document.getElementById('cartPanel');
   if (!panel) return;
   panel.style.top = `${getFlyoutTop()}px`;
+
+  // Below 768px the panel stretches edge-to-edge via CSS (left+right+width:auto);
+  // an inline "right" here would fight that, so only align it to the navbar
+  // above that breakpoint, where the panel has its own fixed width instead.
+  panel.style.right = window.innerWidth > 768 ? `${getFlyoutRight()}px` : '';
 }
 
 function initCartPanel() {

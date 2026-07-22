@@ -11,6 +11,17 @@ document.querySelectorAll('.story-hero__btn').forEach(btn => {
   attachPress(btn, face, -5);
 });
 
+/* Same hard-swapping star-frame flicker as the hero badge on the home
+   page -- no crossfade, just a fast, snapping "electric" cut. */
+const premiumBadgeFrames = document.querySelectorAll('.story-values__premium-badge-frame');
+if (premiumBadgeFrames.length === 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let activePremiumFrame = 0;
+  setInterval(() => {
+    activePremiumFrame = 1 - activePremiumFrame;
+    premiumBadgeFrames.forEach((frame, i) => frame.classList.toggle('is-visible', i === activePremiumFrame));
+  }, 150);
+}
+
 gsap.to('.story-values__curved-text', {
   rotation: 360,
   ease: 'none',

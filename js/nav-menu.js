@@ -17,7 +17,11 @@ function renderNavMenuAccount() {
         <span class="product-tabs__btn-base"></span>
       </button>
     `;
-    document.getElementById('navMenuSignIn').addEventListener('click', openAuthModal);
+    const signInBtn = document.getElementById('navMenuSignIn');
+    const signInFace = signInBtn.querySelector('.product-tabs__btn-face');
+    gsap.set(signInFace, { y: -5 });
+    attachPress(signInBtn, signInFace, -5);
+    signInBtn.addEventListener('click', openAuthModal);
     return;
   }
 
@@ -37,7 +41,10 @@ function initNavMenuPanel() {
   const panel   = document.getElementById('navMenuPanel');
   if (!menuBtn || !panel) return;
 
-  const position = () => { panel.style.top = `${getFlyoutTop()}px`; };
+  const position = () => {
+    panel.style.top = `${getFlyoutTop()}px`;
+    panel.style.left = `${getFlyoutLeft()}px`;
+  };
   position();
   window.addEventListener('resize', position);
 
