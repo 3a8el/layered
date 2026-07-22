@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Mail;
+
+use App\Models\Order;
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+
+class OrderConfirmationMail extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public function __construct(public Order $order)
+    {
+        //
+    }
+
+    public function envelope(): Envelope
+    {
+        return new Envelope(
+            subject: "Almost There! Order {$this->order->order_number}",
+        );
+    }
+
+    public function content(): Content
+    {
+        $frontendUrl = rtrim(config('app.frontend_url'), '/');
+
+        return new Content(
+            view: 'emails.order-confirmation',
+            with: [
+                'order' => $this->order,
+                'amountDueNow' => (int) round($this->order->total * 0.5),
+                'instapayHandle' => 'layered@instapay',
+                'whatsappLink' => 'https://wa.me/201155215880?text='.rawurlencode(
+                    "Hi! Here's my payment receipt for order {$this->order->order_number}."
+                ),
+                'viewOrderUrl' => "{$frontendUrl}/profile#orders",
+            ],
+        );
+    }
+}

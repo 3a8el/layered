@@ -55,11 +55,11 @@ class AppServiceProvider extends ServiceProvider
 
             return (new MailMessage)
                 ->subject('Reset your Layered password')
-                ->greeting("Hi {$notifiable->first_name},")
-                ->line("We got a request to reset the password on your Layered account. If that was you, tap the button below to choose a new one.")
-                ->action('Reset Password', $resetUrl($notifiable, $token))
-                ->line("This link expires in {$expiryMinutes} minutes.")
-                ->line("If you didn't request this, no action is needed — your password is unchanged.");
+                ->view('emails.reset-password', [
+                    'user' => $notifiable,
+                    'resetUrl' => $resetUrl($notifiable, $token),
+                    'expiryMinutes' => $expiryMinutes,
+                ]);
         });
     }
 }

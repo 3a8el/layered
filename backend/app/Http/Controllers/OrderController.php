@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -66,16 +68,18 @@ class OrderController extends Controller
         }
 
         $deliveryFullAddress = $address ? $address->full_address : $data['full_address'];
+        $deliveryNeighborhood = $address ? $address->neighborhood : $data['neighborhood'];
         $deliveryPhone = $address ? $address->phone : $data['phone'];
 
         $subtotal = collect($data['items'])->sum(fn ($item) => $products[$item['slug']]->price * $item['quantity']);
         $total = $subtotal + self::SHIPPING_FEE;
 
-        $order = DB::transaction(function () use ($data, $user, $address, $deliveryFullAddress, $deliveryPhone, $subtotal, $total, $products) {
+        $order = DB::transaction(function () use ($data, $user, $address, $deliveryFullAddress, $deliveryNeighborhood, $deliveryPhone, $subtotal, $total, $products) {
             $order = $user->orders()->create([
                 'order_number' => $this->nextOrderNumber(),
                 'address_id' => $address?->id,
                 'delivery_full_address' => $deliveryFullAddress,
+                'delivery_neighborhood' => $deliveryNeighborhood,
                 'delivery_phone' => $deliveryPhone,
                 'delivery_email' => $data['email'],
                 'delivery_date' => $data['delivery_date'],
@@ -100,7 +104,17 @@ class OrderController extends Controller
             return $order;
         });
 
-        return response()->json($this->transform($order->load('items')), 201);
+        $order->load(['items', 'user']);
+
+        // A failed send shouldn't fail the order itself -- the order is
+        // already placed and paid for, the email is just a nice-to-have.
+        try {
+            Mail::to($order->delivery_email)->send(new OrderConfirmationMail($order));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return response()->json($this->transform($order), 201);
     }
 
     /* #LYR-{year}{month}{monthly sequence, zero-padded to 3 digits}
