@@ -90,6 +90,39 @@ function initNavbarScrollHide(navbar) {
   }, { passive: true });
 }
 
+/* ─── FOOTER ENTRANCE ───────────────────────────────────
+   Rises up from a tiny pill/circle, overshoots past full size, then
+   settles -- followed by its own content cascading in as a staggered
+   grid reveal. Shared across every page since the footer is too. */
+function initFooterEntrance() {
+  const footer = document.querySelector('.footer');
+  if (!footer) return;
+
+  gsap.set(footer, { transformOrigin: '50% 100%' });
+
+  // The footer is the last thing on the page, so a start point measured
+  // from its *top* edge (e.g. "top 88%", even "top bottom") can end up
+  // beyond the page's actual max scroll position on a shorter page --
+  // there's just not enough footer height left to scroll past. "bottom
+  // bottom" (tied to the same edge that defines max-scroll) plus a small
+  // "+=150" head start keeps this reliably reachable everywhere.
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: footer, start: 'bottom bottom+=150' },
+  });
+
+  tl.fromTo(footer,
+    { scale: 0.05, y: 60, borderRadius: 700, opacity: 0 },
+    { scale: 1, y: 0, borderRadius: 30, opacity: 1, duration: 1.1, ease: BOUNCE }
+  );
+
+  const pieces = footer.querySelectorAll('.footer__col, .footer__marquee, .footer__bottom');
+  tl.from(pieces, {
+    opacity: 0, y: 20, scale: 0.85,
+    duration: 0.5, ease: SMOOTH,
+    stagger: { each: 0.1, grid: 'auto', from: 'start' },
+  }, '-=0.5');
+}
+
 /* ─── NAVBAR INIT ─────────────────────────────────────── */
 function initNavbar() {
   const navbar    = document.getElementById('navbar');
@@ -114,3 +147,4 @@ function initNavbar() {
 }
 
 initNavbar();
+initFooterEntrance();

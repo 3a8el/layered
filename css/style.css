@@ -677,7 +677,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .footer__marquee-track {
   display: flex;
   width: max-content;
-  animation: footer-marquee 48s linear infinite;
+  animation: footer-marquee 75s linear infinite;
 }
 
 .footer__marquee-set {
@@ -2579,7 +2579,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .story-ribbon__track {
   display: flex;
   width: max-content;
-  animation: story-ribbon-scroll 26s linear infinite;
+  animation: story-ribbon-scroll 42s linear infinite;
 }
 
 .story-ribbon__set {
