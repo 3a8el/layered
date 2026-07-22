@@ -272,7 +272,12 @@ function initProfilePage() {
   wireEditModal();
   wireAddressModal();
 
-  document.getElementById('profileSignOut').addEventListener('click', async () => {
+  const signOutBtn = document.getElementById('profileSignOut');
+  const signOutFace = signOutBtn.querySelector('.product-tabs__btn-face');
+  gsap.set(signOutFace, { y: -5 });
+  attachPress(signOutBtn, signOutFace, -5);
+
+  signOutBtn.addEventListener('click', async () => {
     await signOut();
     window.location.href = '/';
   });

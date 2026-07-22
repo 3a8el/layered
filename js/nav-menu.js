@@ -95,6 +95,7 @@ function setAuthMode(mode) {
   document.getElementById('authEmail').disabled = false;
   const submitBtn = document.getElementById('authSubmitBtn');
   submitBtn.disabled = false;
+  submitBtn.classList.remove('is-sent');
   submitBtn.querySelector('.product-tabs__btn-face').textContent = isForgot ? 'Send Reset Link' : isRegister ? 'Create Account' : 'Sign In';
 
   document.getElementById('authModalToggle').textContent = isForgot
@@ -131,6 +132,10 @@ function initAuthModal() {
   const forgotLink = document.getElementById('authForgotLink');
   if (!modal) return;
 
+  const submitFace = document.getElementById('authSubmitBtn').querySelector('.product-tabs__btn-face');
+  gsap.set(submitFace, { y: -5 });
+  attachPress(document.getElementById('authSubmitBtn'), submitFace, -5);
+
   backdrop.addEventListener('click', closeAuthModal);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeAuthModal();
@@ -155,6 +160,7 @@ function initAuthModal() {
         await apiFetch('/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
         document.getElementById('authModalSubtitle').textContent = 'If that email exists, a reset link is on its way — check your inbox.';
         document.getElementById('authEmail').disabled = true;
+        submitBtn.classList.add('is-sent');
         submitBtn.querySelector('.product-tabs__btn-face').textContent = 'Link Sent';
         return;
       }
