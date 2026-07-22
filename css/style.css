@@ -2460,14 +2460,23 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
 .story-section__img {
   position: absolute;
-  top: 23px;
-  left: 23px;
-  right: 23px;
-  width: calc(100% - 46px);
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  width: calc(100% - 40px);
   aspect-ratio: 1 / 1;
   object-fit: cover;
   object-position: center top;
-  border-radius: 2px;
+  border-radius: 25px;
+}
+
+/* Lala's replacement photo is a tall portrait shot -- keep it tall
+   instead of the square crop used for Mama's, by filling the frame's
+   full available height (top to bottom) rather than a fixed ratio,
+   so it can never run taller than the frame itself allows. */
+.story-section--lala .story-section__img {
+  aspect-ratio: auto;
+  height: calc(100% - 40px);
 }
 
 .story-section__pin {
@@ -2722,14 +2731,15 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 }
 
 .story-values__premium-badge-icon {
-  width: auto;
-  height: 34px;
+  width: 14px;
+  height: auto;
+  transform: rotate(4deg);
 }
 
 .story-values__premium-badge-text {
   font-family: 'Brodaers', sans-serif;
   font-weight: 400;
-  font-size: 18px;
+  font-size: 14px;
   color: #5C1123;
   text-transform: uppercase;
   line-height: 1.2;
