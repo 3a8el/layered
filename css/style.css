@@ -2460,10 +2460,10 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
 .story-section__img {
   position: absolute;
-  top: 20px;
-  left: 20px;
-  right: 20px;
-  width: calc(100% - 40px);
+  top: 32px;
+  left: 32px;
+  right: 32px;
+  width: calc(100% - 64px);
   aspect-ratio: 1 / 1;
   object-fit: cover;
   object-position: center top;
@@ -2476,7 +2476,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
    so it can never run taller than the frame itself allows. */
 .story-section--lala .story-section__img {
   aspect-ratio: auto;
-  height: calc(100% - 40px);
+  height: calc(100% - 64px);
 }
 
 .story-section__pin {
