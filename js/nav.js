@@ -62,6 +62,23 @@ function initNavbarScrollHide(navbar) {
   let lastY = window.scrollY;
   let hidden = false;
 
+  // Landing on a page already scrolled to a #anchor, or the browser
+  // restoring a previous scroll position, fires a 'scroll' event that's
+  // indistinguishable from a real user gesture -- and its size can't be
+  // used to tell them apart either: a small anchor jump looks just like a
+  // small real scroll, and a big one can look just like a fast mobile
+  // fling (unlike desktop wheel/trackpad ticks, iOS inertial scrolling
+  // routinely reports single-event deltas of 400px+). A magnitude
+  // threshold was tried here and is wrong on both ends -- too low and it
+  // misses real jumps, too high and it swallows real flicks. What's
+  // actually true is *when* this can happen: only in the brief window
+  // right after the listener attaches, before the browser's own scroll
+  // restoration has settled. So don't evaluate hide/show at all during
+  // that window, regardless of size -- just track lastY through it. After
+  // it passes, every scroll is a real user gesture, at any magnitude.
+  let settled = false;
+  setTimeout(() => { settled = true; lastY = window.scrollY; }, 500);
+
   const anyPanelOpen = () =>
     document.querySelector('.cart-panel.is-open, .nav-menu-panel.is-open, .auth-modal.is-open');
 
@@ -81,12 +98,7 @@ function initNavbarScrollHide(navbar) {
   window.addEventListener('scroll', () => {
     const y = window.scrollY;
 
-    // An instant, oversized jump -- landing on a page already scrolled to
-    // a #anchor, or the browser restoring a previous scroll position --
-    // isn't a real user scroll gesture. Left unguarded, it reads as "the
-    // user just scrolled down a lot" and hides the navbar before it was
-    // ever actually seen. Resync silently instead.
-    if (Math.abs(y - lastY) > 400) {
+    if (!settled) {
       lastY = y;
       return;
     }
@@ -108,29 +120,60 @@ function initFooterEntrance() {
   const footer = document.querySelector('.footer');
   if (!footer) return;
 
-  gsap.set(footer, { transformOrigin: '50% 100%' });
+  const setup = () => {
+    gsap.set(footer, { transformOrigin: '50% 100%' });
 
-  // The footer is the last thing on the page, so a start point measured
-  // from its *top* edge (e.g. "top 88%", even "top bottom") can end up
-  // beyond the page's actual max scroll position on a shorter page --
-  // there's just not enough footer height left to scroll past. "bottom
-  // bottom" (tied to the same edge that defines max-scroll) plus a small
-  // "+=150" head start keeps this reliably reachable everywhere.
-  const tl = gsap.timeline({
-    scrollTrigger: { trigger: footer, start: 'bottom bottom+=150' },
-  });
+    // The ScrollTrigger watches the element right *before* the footer, not
+    // the footer itself -- deliberately. fromTo() renders its FROM state
+    // (scale:0.05) immediately, the instant this runs. scale doesn't
+    // affect normal layout/reflow, but it DOES shrink the footer's
+    // contribution to the page's *scrollable* area (browsers compute
+    // scrollHeight from elements' post-transform painted extent), which
+    // shrinks the page's own max scroll while the footer sits there
+    // pre-shrunk. If the trigger were anchored to the footer's own
+    // geometry, that self-shrinking would make it try to fire past a
+    // scroll position that keeps receding out of reach as long as it
+    // stays unfired -- a self-defeating loop (this was tried, and is why
+    // an earlier version of this used a "bottom bottom+=150" anchor as a
+    // workaround instead: it happened to need much less of that margin to
+    // stay reachable, but it also meant not firing until the user had
+    // scrolled through nearly the footer's *entire* height as blank,
+    // invisible space -- unnoticeable on desktop, a long wall of empty
+    // page on mobile, where the footer's content stacks into a single
+    // column and gets much taller relative to the viewport). Anchoring to
+    // the previous element sidesteps the whole problem: its geometry is
+    // never touched by this animation, so the trigger point is stable
+    // regardless of the footer's current scale.
+    const trigger = footer.previousElementSibling || footer;
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger, start: 'bottom 90%' },
+    });
 
-  tl.fromTo(footer,
-    { scale: 0.05, y: 60, borderRadius: 700, opacity: 0 },
-    { scale: 1, y: 0, borderRadius: 30, opacity: 1, duration: 1.1, ease: BOUNCE }
-  );
+    tl.fromTo(footer,
+      { scale: 0.05, y: 60, borderRadius: 700, opacity: 0 },
+      { scale: 1, y: 0, borderRadius: 30, opacity: 1, duration: 1.1, ease: BOUNCE }
+    );
 
-  const pieces = footer.querySelectorAll('.footer__col, .footer__marquee, .footer__bottom');
-  tl.from(pieces, {
-    opacity: 0, y: 20, scale: 0.85,
-    duration: 0.5, ease: SMOOTH,
-    stagger: { each: 0.1, grid: 'auto', from: 'start' },
-  }, '-=0.5');
+    const pieces = footer.querySelectorAll('.footer__col, .footer__marquee, .footer__bottom');
+    tl.from(pieces, {
+      opacity: 0, y: 20, scale: 0.85,
+      duration: 0.5, ease: SMOOTH,
+      stagger: { each: 0.1, grid: 'auto', from: 'start' },
+    }, '-=0.5');
+  };
+
+  // On the home page, menu items are fetched from the API and injected
+  // into .menu well after this script runs -- setting the trigger up
+  // immediately would compute its position against the page's much
+  // shorter pre-content height. Since that position can already be behind
+  // scrollY:0 at that point, ScrollTrigger fires the entrance the instant
+  // it's created, before the user has scrolled (or even seen the page) at
+  // all. Wait for the real content on any page that has it.
+  if (document.querySelector('.menu')) {
+    document.addEventListener('menu:rendered', setup, { once: true });
+  } else {
+    setup();
+  }
 }
 
 /* ─── NAVBAR INIT ─────────────────────────────────────── */
@@ -158,3 +201,20 @@ function initNavbar() {
 
 initNavbar();
 initFooterEntrance();
+
+/* ─── BFCACHE RESTORE DEFENSE ───────────────────────────
+   iOS Safari aggressively serves back/forward navigations from its
+   bfcache -- the whole page (DOM + JS heap) gets frozen and restored
+   exactly as it was, with none of the init code above re-running. If the
+   user had the nav menu, cart panel, or auth modal open (or the navbar
+   mid-hide) at the moment they navigated away, that's precisely the state
+   they'd land back in -- a panel stuck open over the page, or a header
+   that never comes back, with no fresh page load to fix it. Force
+   everything back to a clean baseline whenever that happens. */
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  document.querySelectorAll('.cart-panel.is-open, .nav-menu-panel.is-open, .auth-modal.is-open')
+    .forEach((el) => el.classList.remove('is-open'));
+  const navbar = document.getElementById('navbar');
+  if (navbar) gsap.set(navbar, { y: 0, opacity: 1 });
+});

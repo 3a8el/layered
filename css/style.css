@@ -1466,6 +1466,14 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
 .form-input::placeholder { color: rgba(110, 20, 42, 0.4); }
 
+.form-input:focus,
+.form-select:focus,
+.form-date input[type="date"]:focus {
+  outline: none;
+  border-color: #F48486;
+  box-shadow: 0 0 0 3px rgba(244, 132, 134, 0.2);
+}
+
 .form-select {
   appearance: none;
   -webkit-appearance: none;
@@ -2471,6 +2479,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
   .story-hero__content {
     width: 100%;
+    margin-right: 0;
     transform: none;
   }
 }
@@ -2480,13 +2489,32 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
     height: 460px;
   }
 
-  .story-hero__card--back { width: 320px; }
-  .story-hero__card--front { top: 110px; left: 160px; width: 230px; }
-  .story-hero__rose { left: 270px; bottom: 30px; width: 56px; }
-  .story-hero__patch { width: 110px; left: 16px; }
+  /* Sized to fit within the narrowest supported phone's photo-collage
+     container (~324px at a 360px viewport, given the page's 90% --nav-width
+     gutter) -- the previous values (back:320px, front left:160/width:230)
+     assumed a wider container than mobile actually has, so the front card
+     bled off the right edge of the viewport by 40-50px. */
+  .story-hero__card--back { width: 280px; }
+  .story-hero__card--front { top: 110px; left: 90px; width: 190px; }
+  .story-hero__rose { left: 230px; bottom: 30px; width: 56px; }
+  .story-hero__patch { width: 100px; left: 12px; }
 
   .story-hero__title { font-size: 22px; }
   .story-hero__script { font-size: 32px; }
+
+  .story-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .story-hero__btn { width: 100%; }
+
+  .story-hero__btn .product-tabs__btn-face {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════
