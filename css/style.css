@@ -2582,15 +2582,11 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
 .story-section__text {
   font-family: 'Montserrat', sans-serif;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 160%;
-  color: #6E142A;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 150%;
+  color: #5C1123;
   max-width: 560px;
-}
-
-.story-section__content--lala .story-section__text {
-  color: #FEF7E8;
 }
 
 /* ─── STORY SECTION RESPONSIVE ─────────────────────────── */
@@ -2610,7 +2606,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 @media (max-width: 600px) {
   .story-section__content { padding: 32px 24px; }
   .story-section__title { font-size: 28px; }
-  .story-section__text { font-size: 14px; }
+  .story-section__text { font-size: 16px; }
 }
 
 /* ─── SECTION-TO-SECTION SPACING (mobile) ──────────────── */
