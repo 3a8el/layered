@@ -81,6 +81,16 @@ function initNavbarScrollHide(navbar) {
   window.addEventListener('scroll', () => {
     const y = window.scrollY;
 
+    // An instant, oversized jump -- landing on a page already scrolled to
+    // a #anchor, or the browser restoring a previous scroll position --
+    // isn't a real user scroll gesture. Left unguarded, it reads as "the
+    // user just scrolled down a lot" and hides the navbar before it was
+    // ever actually seen. Resync silently instead.
+    if (Math.abs(y - lastY) > 400) {
+      lastY = y;
+      return;
+    }
+
     if (!anyPanelOpen()) {
       if (y <= REVEAL_ZONE || y < lastY) show();
       else if (y > lastY) hide();

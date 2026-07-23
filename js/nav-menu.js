@@ -48,26 +48,41 @@ function initNavMenuPanel() {
   position();
   window.addEventListener('resize', position);
 
-  const links = panel.querySelectorAll('.nav-menu-panel__link');
   gsap.set(panel, { scale: 0.3, opacity: 0, transformOrigin: 'top left' });
-  gsap.set(links, { scale: 0, opacity: 0, transformOrigin: 'center' });
+
+  // Links stretch to the panel's full width (default flex-column
+  // align-items:stretch) but their icon+text content is left-aligned --
+  // scaling from transform-origin:center grows from a point out in the
+  // empty space on the right, reading as content sweeping in from the
+  // right. Anchoring to the left edge keeps the growth contained around
+  // where the content actually is. The account row (sign-in/profile) and
+  // social icons are re-queried fresh on every open(), since the account
+  // row's markup is rebuilt on auth state changes.
+  const getSpringboardItems = () => panel.querySelectorAll(
+    '.nav-menu-panel__link, .nav-menu-panel__signin, .nav-menu-panel__profile, .nav-menu-panel__socials .footer__social'
+  );
 
   const open  = () => {
     position();
     document.getElementById('cartPanel')?.classList.remove('is-open');
     panel.classList.add('is-open');
 
+    const items = getSpringboardItems();
+    const links = panel.querySelectorAll('.nav-menu-panel__link');
+    gsap.set(links, { transformOrigin: 'left center' });
+    gsap.set(items, { scale: 0.5, opacity: 0 });
+
     gsap.timeline()
-      .to(panel, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.9)', overwrite: true })
-      .to(links, {
-        scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.6)',
-        stagger: 0.08, overwrite: true,
+      .to(panel, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.5)', overwrite: true })
+      .to(items, {
+        scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.8)',
+        stagger: 0.06, overwrite: true,
       }, '-=0.25');
   };
   const close = () => {
     panel.classList.remove('is-open');
     gsap.to(panel, { scale: 0.3, opacity: 0, duration: 0.2, ease: 'power2.in', overwrite: true });
-    gsap.to(links, { scale: 0, opacity: 0, duration: 0.15, ease: 'power2.in', overwrite: true });
+    gsap.to(getSpringboardItems(), { scale: 0.5, opacity: 0, duration: 0.15, ease: 'power2.in', overwrite: true });
   };
 
   menuBtn.addEventListener('click', (e) => {

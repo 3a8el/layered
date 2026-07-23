@@ -12,7 +12,10 @@ function updateCartCountdown() {
   const countdownEl = document.getElementById('cartCountdown');
   const titleEl      = document.getElementById('cartTimerTitle');
   const subEl        = document.getElementById('cartTimerSub');
-  const cutoff        = getCartCutoff();
+  // getCartCutoff() only knows about items actually in the cart, so it's
+  // null when the cart is empty -- the timer still needs to show
+  // something, so fall back to the kitchen's standard 6 PM close.
+  const cutoff        = getCartCutoff() || getEgyptTimeToday(18, 0);
 
   if (cartCountdownInterval) clearInterval(cartCountdownInterval);
   if (!cutoff) return;
@@ -52,7 +55,6 @@ function renderCartPanel() {
   const count    = getCartCount();
   const list     = document.getElementById('cartItems');
   const empty    = document.getElementById('cartEmpty');
-  const timer    = document.getElementById('cartTimer');
   const footer   = document.getElementById('cartFooter');
   const countEl  = document.getElementById('cartCount');
   const totalEl  = document.getElementById('cartTotal');
@@ -65,26 +67,28 @@ function renderCartPanel() {
   const hasItems = items.length > 0;
   empty.classList.toggle('is-visible', !hasItems);
   list.classList.toggle('is-hidden', !hasItems);
-  timer.classList.toggle('is-hidden', !hasItems);
   footer.classList.toggle('is-hidden', !hasItems);
 
-  if (!hasItems) return;
+  if (hasItems) {
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      row.innerHTML = `
+        <img src="${item.image}" alt="${item.name}" class="cart-item__img" />
+        <div class="cart-item__info">
+          <h4 class="cart-item__name">${item.name}</h4>
+          <span class="cart-item__price">EGP ${item.price}</span>
+        </div>
+        ${createQtyControl(item)}
+      `;
+      list.appendChild(row);
+    });
 
-  items.forEach(item => {
-    const row = document.createElement('div');
-    row.className = 'cart-item';
-    row.innerHTML = `
-      <img src="${item.image}" alt="${item.name}" class="cart-item__img" />
-      <div class="cart-item__info">
-        <h4 class="cart-item__name">${item.name}</h4>
-        <span class="cart-item__price">EGP ${item.price}</span>
-      </div>
-      ${createQtyControl(item)}
-    `;
-    list.appendChild(row);
-  });
+    wireQtyButtons(list);
+  }
 
-  wireQtyButtons(list);
+  // Always visible, even for an empty cart -- see updateCartCountdown()'s
+  // fallback for what it counts down to in that case.
   updateCartCountdown();
 }
 
