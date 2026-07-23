@@ -48,12 +48,27 @@ function initNavMenuPanel() {
   position();
   window.addEventListener('resize', position);
 
+  const links = panel.querySelectorAll('.nav-menu-panel__link');
+  gsap.set(panel, { scale: 0.3, opacity: 0, transformOrigin: 'top left' });
+  gsap.set(links, { scale: 0, opacity: 0, transformOrigin: 'center' });
+
   const open  = () => {
     position();
     document.getElementById('cartPanel')?.classList.remove('is-open');
     panel.classList.add('is-open');
+
+    gsap.timeline()
+      .to(panel, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.9)', overwrite: true })
+      .to(links, {
+        scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.6)',
+        stagger: 0.08, overwrite: true,
+      }, '-=0.25');
   };
-  const close = () => panel.classList.remove('is-open');
+  const close = () => {
+    panel.classList.remove('is-open');
+    gsap.to(panel, { scale: 0.3, opacity: 0, duration: 0.2, ease: 'power2.in', overwrite: true });
+    gsap.to(links, { scale: 0, opacity: 0, duration: 0.15, ease: 'power2.in', overwrite: true });
+  };
 
   menuBtn.addEventListener('click', (e) => {
     e.stopPropagation();
