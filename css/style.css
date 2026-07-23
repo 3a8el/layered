@@ -70,7 +70,16 @@
 
 /* ─── RESET ───────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100%; min-height: 100%; overflow-x: hidden; }
+html, body { width: 100%; min-height: 100%; }
+/* overflow-x needs to live on exactly one of these, not both -- setting a
+   non-visible overflow-x forces overflow-y to auto-promote to "auto" too
+   (CSS overflow spec), turning that element into its own independent
+   scroll container whenever its scrollHeight exceeds its clientHeight.
+   With it on both html AND body, both became scrollable at once, showing
+   up as two separate scrollbars, with the mouse wheel sometimes scrolling
+   body's own sliver of internal overflow before the page's real
+   (html-level) scroll would move at all. */
+html { overflow-x: hidden; }
 body { font-family: var(--font-display); background: #FEF7E8; }
 img  { display: block; max-width: 100%; }
 button { cursor: pointer; background: none; border: none; padding: 0; }

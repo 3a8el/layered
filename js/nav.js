@@ -120,9 +120,18 @@ function initFooterEntrance() {
   const footer = document.querySelector('.footer');
   if (!footer) return;
 
-  const setup = () => {
-    gsap.set(footer, { transformOrigin: '50% 100%' });
+  // Applied immediately, on every page, regardless of async content below --
+  // this is what keeps the footer invisible from frame 1. It used to live
+  // inside setup() alongside the ScrollTrigger creation, both deferred
+  // together until 'menu:rendered' on the home page -- which meant the
+  // footer sat there fully visible, full-size, directly under the hero
+  // (nothing else had loaded yet) for however long the product fetch took.
+  // Harmless on scroll-height/reachability grounds even applied this early,
+  // since the trigger below is anchored to the *previous* element, not the
+  // footer's own geometry.
+  gsap.set(footer, { transformOrigin: '50% 100%', scale: 0.05, y: 60, borderRadius: 700, opacity: 0 });
 
+  const setup = () => {
     // The ScrollTrigger watches the element right *before* the footer, not
     // the footer itself -- deliberately. fromTo() renders its FROM state
     // (scale:0.05) immediately, the instant this runs. scale doesn't
