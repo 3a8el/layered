@@ -34,7 +34,7 @@ class OrderConfirmationMail extends Mailable
             with: [
                 'order' => $this->order,
                 'amountDueNow' => (int) round($this->order->total * 0.5),
-                'instapayHandle' => 'layered@instapay',
+                'instapayLink' => 'https://ipn.eg/S/layered/instapay/1TIVRw',
                 'whatsappLink' => 'https://wa.me/201041988383?text='.rawurlencode(
                     "Hi! Here's my payment receipt for order {$this->order->order_number}."
                 ),

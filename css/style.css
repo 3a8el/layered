@@ -795,12 +795,49 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   box-shadow: 0px 0px 20px 0px #00000014;
 }
 
-.product-hero__img {
+.product-hero__media {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   width: 390px;
+  flex-shrink: 0;
+}
+
+.product-hero__img {
+  width: 100%;
   height: 390px;
   object-fit: cover;
   border-radius: 20px;
+}
+
+.product-hero__thumbs {
+  display: flex;
+  gap: 10px;
+}
+
+.product-hero__thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
   flex-shrink: 0;
+  opacity: 0.6;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.product-hero__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-hero__thumb:hover { opacity: 0.85; }
+
+.product-hero__thumb.is-active {
+  opacity: 1;
+  border-color: #F48486;
 }
 
 .product-hero__info {
@@ -898,8 +935,11 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
     flex-direction: column;
   }
 
-  .product-hero__img {
+  .product-hero__media {
     width: 100%;
+  }
+
+  .product-hero__img {
     height: 220px;
   }
 
@@ -1358,6 +1398,13 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
     right: 4%;
     left: 4%;
     width: auto;
+  }
+
+  /* The expanded "Xh : XXm : XXs" format is noticeably wider than the old
+     "MM:SS" one -- shrink it so it still reads as a single line instead of
+     wrapping across three. */
+  .cart-panel__countdown {
+    font-size: 22px;
   }
 }
 
@@ -1986,28 +2033,67 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   flex-shrink: 0;
 }
 
-.confirmation__copy-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: auto;
-  padding: 0;
-  border: none;
-  background: none;
-  color: #6E142A;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.15s ease, transform 0.15s ease;
-}
-
-.confirmation__copy-btn:hover { color: #F48486; }
-.confirmation__copy-btn:active { transform: scale(0.88); }
-
-.confirmation__copy-btn.is-copied { color: #4CAF50; }
-
 .confirmation__badge a {
   color: #6E142A;
   text-decoration: underline;
+}
+
+.confirmation__badge--link {
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.confirmation__badge--link:hover {
+  background: #FBE7B8;
+  border-color: #F0C05A;
+}
+
+.confirmation__badge-arrow {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: #6E142A;
+  transition: transform 0.15s ease;
+}
+
+.confirmation__badge--link:hover .confirmation__badge-arrow {
+  transform: translateX(3px);
+}
+
+.confirmation__qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 380px;
+  margin: 20px auto 0;
+  padding: 20px;
+  border: 1px solid #F7D175;
+  border-radius: 16px;
+  background: #FCF0D1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.confirmation__qr:hover {
+  background: #FBE7B8;
+  border-color: #F0C05A;
+  transform: scale(1.02);
+}
+
+.confirmation__qr img {
+  width: 160px;
+  height: 160px;
+  border-radius: 8px;
+}
+
+.confirmation__qr-caption {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  color: #6E142A;
+  text-align: center;
 }
 
 .confirmation__footnote {

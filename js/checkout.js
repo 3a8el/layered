@@ -6,6 +6,14 @@
 ═══════════════════════════════════════════════════════ */
 
 const SHIPPING_FEE = 50;
+const NORTH_COAST_SHIPPING_FEE = 250;
+
+// Mirrors OrderController::shippingFeeFor() on the backend, which is the
+// actual authority on what gets charged -- this is just for showing the
+// right number in the summary before the order is submitted.
+function shippingFeeFor(neighborhood) {
+  return neighborhood === 'North Coast' ? NORTH_COAST_SHIPPING_FEE : SHIPPING_FEE;
+}
 
 function renderOrderSummary() {
   const items = getCartItems();
@@ -29,10 +37,11 @@ function renderOrderSummary() {
   });
 
   const subtotal = getCartTotal();
-  const total = subtotal + SHIPPING_FEE;
+  const shippingFee = shippingFeeFor(document.getElementById('neighborhood').value);
+  const total = subtotal + shippingFee;
 
   document.getElementById('summarySubtotal').textContent = `${subtotal.toLocaleString()} EGP`;
-  document.getElementById('summaryDelivery').textContent = `EGP ${SHIPPING_FEE}`;
+  document.getElementById('summaryDelivery').textContent = `EGP ${shippingFee}`;
   document.getElementById('summaryTotal').textContent = `EGP ${total.toLocaleString()}`;
 }
 
@@ -145,6 +154,7 @@ function selectAddress(addressId) {
     document.getElementById('checkoutPhone').value = '';
     saveRow.style.display = '';
     labelInput.style.display = document.getElementById('saveAddress').checked ? '' : 'none';
+    renderOrderSummary();
     return;
   }
 
@@ -158,6 +168,7 @@ function selectAddress(addressId) {
   addressFields().forEach(field => { field.disabled = true; });
   saveRow.style.display = 'none';
   labelInput.style.display = 'none';
+  renderOrderSummary();
 }
 
 /* Loads the account's saved addresses and auto-selects the default one —
@@ -255,6 +266,8 @@ function initCheckoutPage() {
   document.getElementById('saveAddress').addEventListener('change', (e) => {
     document.getElementById('addressLabel').style.display = e.target.checked ? '' : 'none';
   });
+
+  document.getElementById('neighborhood').addEventListener('change', renderOrderSummary);
 
   document.addEventListener('cart:updated', renderOrderSummary);
   document.addEventListener('auth:updated', () => {

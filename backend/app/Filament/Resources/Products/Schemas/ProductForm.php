@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -24,9 +25,23 @@ class ProductForm
                     ->numeric()
                     ->minValue(0)
                     ->prefix('EGP'),
-                TextInput::make('image')
+                FileUpload::make('image')
+                    ->image()
+                    ->disk('public')
+                    ->directory('products')
+                    ->maxSize(5120)
                     ->required()
-                    ->helperText('Relative path under the storefront, e.g. assets/images/layered-creme.png'),
+                    ->helperText('Drag and drop, or click to browse. This is the main photo shown on the menu and product page.'),
+                FileUpload::make('images')
+                    ->label('Gallery images')
+                    ->image()
+                    ->disk('public')
+                    ->directory('products')
+                    ->maxSize(5120)
+                    ->multiple()
+                    ->reorderable()
+                    ->appendFiles()
+                    ->helperText('Extra photos shown as thumbnails on the product page, alongside the main image above. Drag to reorder.'),
                 Textarea::make('description')
                     ->required()
                     ->columnSpanFull()

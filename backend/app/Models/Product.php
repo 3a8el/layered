@@ -6,13 +6,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['slug', 'name', 'price', 'image', 'description', 'allergens', 'days_in_advance', 'last_order_time', 'servings', 'is_active'])]
+#[Fillable(['slug', 'name', 'price', 'image', 'images', 'description', 'allergens', 'days_in_advance', 'last_order_time', 'servings', 'is_active'])]
 class Product extends Model
 {
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
+            'images' => 'array',
         ];
     }
 

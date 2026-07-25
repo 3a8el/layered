@@ -17,8 +17,24 @@ function renderProductHero(product) {
   const days = product.daysInAdvance;
   const hero = document.getElementById('productHero');
 
+  // The main image is always shown first; any extra gallery photos follow
+  // as thumbnails. Products without extras just render a plain image, no
+  // thumbnail strip.
+  const galleryImages = [product.image, ...(product.images || [])];
+
   hero.innerHTML = `
-    <img src="${product.image}" alt="${product.name}" class="product-hero__img" />
+    <div class="product-hero__media">
+      <img src="${product.image}" alt="${product.name}" class="product-hero__img" id="productHeroImg" />
+      ${galleryImages.length > 1 ? `
+        <div class="product-hero__thumbs">
+          ${galleryImages.map((src, i) => `
+            <button type="button" class="product-hero__thumb${i === 0 ? ' is-active' : ''}" data-src="${src}" aria-label="Show photo ${i + 1} of ${product.name}">
+              <img src="${src}" alt="" />
+            </button>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
     <div class="product-hero__info">
       <h1 class="product-hero__name">${product.name}</h1>
       <p class="product-hero__desc">${product.description}</p>
@@ -46,6 +62,17 @@ function renderProductHero(product) {
       </div>
     </div>
   `;
+
+  if (galleryImages.length > 1) {
+    const mainImg = hero.querySelector('#productHeroImg');
+    hero.querySelectorAll('.product-hero__thumb').forEach(thumb => {
+      thumb.addEventListener('click', () => {
+        mainImg.src = thumb.dataset.src;
+        hero.querySelectorAll('.product-hero__thumb').forEach(t => t.classList.remove('is-active'));
+        thumb.classList.add('is-active');
+      });
+    });
+  }
 }
 
 function renderRelatedProducts(allProducts, currentId) {

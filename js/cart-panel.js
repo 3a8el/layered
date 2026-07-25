@@ -36,9 +36,10 @@ function updateCartCountdown() {
     }
 
     const totalSeconds = Math.floor(diff / 1000);
-    const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+    const hh = Math.floor(totalSeconds / 3600);
+    const mm = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
     const ss = String(totalSeconds % 60).padStart(2, '0');
-    countdownEl.textContent = `${mm}:${ss}`;
+    countdownEl.textContent = `${hh}h : ${mm}m : ${ss}s`;
     subEl.textContent = `Order by ${cutoffLabel} tonight for tomorrow's delivery.`;
 
     const isClosingSoon = diff < CLOSING_SOON_MS;

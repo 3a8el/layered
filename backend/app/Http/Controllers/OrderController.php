@@ -15,6 +15,12 @@ use Illuminate\Validation\ValidationException;
 class OrderController extends Controller
 {
     private const SHIPPING_FEE = 50;
+    private const NORTH_COAST_SHIPPING_FEE = 250;
+
+    private function shippingFeeFor(string $neighborhood): int
+    {
+        return $neighborhood === 'North Coast' ? self::NORTH_COAST_SHIPPING_FEE : self::SHIPPING_FEE;
+    }
 
     public function index(Request $request): JsonResponse
     {
@@ -72,9 +78,10 @@ class OrderController extends Controller
         $deliveryPhone = $address ? $address->phone : $data['phone'];
 
         $subtotal = collect($data['items'])->sum(fn ($item) => $products[$item['slug']]->price * $item['quantity']);
-        $total = $subtotal + self::SHIPPING_FEE;
+        $shippingFee = $this->shippingFeeFor($deliveryNeighborhood);
+        $total = $subtotal + $shippingFee;
 
-        $order = DB::transaction(function () use ($data, $user, $address, $deliveryFullAddress, $deliveryNeighborhood, $deliveryPhone, $subtotal, $total, $products) {
+        $order = DB::transaction(function () use ($data, $user, $address, $deliveryFullAddress, $deliveryNeighborhood, $deliveryPhone, $subtotal, $shippingFee, $total, $products) {
             $order = $user->orders()->create([
                 'order_number' => $this->nextOrderNumber(),
                 'address_id' => $address?->id,
@@ -85,7 +92,7 @@ class OrderController extends Controller
                 'delivery_date' => $data['delivery_date'],
                 'delivery_time_slot' => $data['delivery_time_slot'],
                 'subtotal' => $subtotal,
-                'shipping_fee' => self::SHIPPING_FEE,
+                'shipping_fee' => $shippingFee,
                 'total' => $total,
                 'payment_method' => $data['payment_method'],
                 'status' => 'preparing',

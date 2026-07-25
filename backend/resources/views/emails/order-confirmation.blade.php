@@ -32,9 +32,9 @@ Order number: {{ $order->order_number }}
 {{-- PILLS --}}
 <tr>
 <td align="center" style="padding-bottom:10px;">
-<div style="display:inline-block; background-color:#FEFBF3; border:1px solid #6E142A; border-radius:999px; padding:12px 22px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; color:#6E142A;">
-{{ $instapayHandle }}
-</div>
+<a href="{{ $instapayLink }}" style="display:inline-block; background-color:#FEFBF3; border:1px solid #6E142A; border-radius:999px; padding:12px 22px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; font-weight:700; color:#6E142A; text-decoration:none;">
+Pay via InstaPay &rarr;
+</a>
 </td>
 </tr>
 <tr>
