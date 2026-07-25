@@ -106,6 +106,19 @@ function positionCartPanel() {
   panel.style.right = window.innerWidth > 768 ? `${getFlyoutRight()}px` : '';
 }
 
+/* Same springboard grow used for the nav menu panel's links -- each block
+   (header, items/empty-message, timer, footer) starts tiny and settles in
+   with a little overshoot, staggered so they cascade rather than pop in
+   together. Re-triggered on every open, not just the first. */
+function animateCartPanelContents(panel) {
+  const pieces = panel.querySelectorAll('.cart-panel__header, .cart-item, .cart-panel__empty, .cart-panel__timer, .cart-panel__footer');
+  gsap.set(pieces, { scale: 0.5, opacity: 0 });
+  gsap.to(pieces, {
+    scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.8)',
+    stagger: 0.06, overwrite: true,
+  });
+}
+
 function initCartPanel() {
   const cartBtn = document.getElementById('cartBtn');
   const panel   = document.getElementById('cartPanel');
@@ -117,6 +130,7 @@ function initCartPanel() {
     positionCartPanel();
     document.getElementById('navMenuPanel')?.classList.remove('is-open');
     panel.classList.add('is-open');
+    animateCartPanelContents(panel);
   };
   const close = () => panel.classList.remove('is-open');
 

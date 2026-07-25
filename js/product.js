@@ -64,15 +64,55 @@ function renderProductHero(product) {
   `;
 
   if (galleryImages.length > 1) {
-    const mainImg = hero.querySelector('#productHeroImg');
-    hero.querySelectorAll('.product-hero__thumb').forEach(thumb => {
-      thumb.addEventListener('click', () => {
-        mainImg.src = thumb.dataset.src;
-        hero.querySelectorAll('.product-hero__thumb').forEach(t => t.classList.remove('is-active'));
-        thumb.classList.add('is-active');
-      });
-    });
+    initProductGallery(hero, galleryImages.length);
   }
+}
+
+/* The old photo snaps up slightly (a quick overshoot) then shrinks away to
+   nothing; only once it's gone does the src actually swap, so there's never
+   a flash of the new image at the old (small) scale -- it grows in fresh
+   from zero, overshoots past full size, then settles. Same sequence for a
+   manual thumbnail click and for autoplay's automatic advance. */
+function switchGalleryImage(mainImg, newSrc) {
+  if (mainImg.getAttribute('src') === newSrc) return;
+
+  gsap.timeline({ defaults: { overwrite: true } })
+    .to(mainImg, { scale: 1.08, duration: 0.12, ease: 'power1.out' })
+    .to(mainImg, { scale: 0, duration: 0.18, ease: 'power2.in' })
+    .call(() => { mainImg.src = newSrc; })
+    .fromTo(mainImg, { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(2.5)' });
+}
+
+const GALLERY_AUTOPLAY_MS = 3500;
+
+function initProductGallery(hero, count) {
+  const mainImg = hero.querySelector('#productHeroImg');
+  const thumbs = [...hero.querySelectorAll('.product-hero__thumb')];
+  let index = 0;
+  let timer = null;
+
+  const goTo = (i) => {
+    index = i;
+    switchGalleryImage(mainImg, thumbs[index].dataset.src);
+    thumbs.forEach(t => t.classList.remove('is-active'));
+    thumbs[index].classList.add('is-active');
+  };
+
+  // Restarted on every manual click too, so autoplay doesn't immediately
+  // yank the image away right after someone picks one on purpose.
+  const restartAutoplay = () => {
+    clearInterval(timer);
+    timer = setInterval(() => goTo((index + 1) % count), GALLERY_AUTOPLAY_MS);
+  };
+
+  thumbs.forEach((thumb, i) => {
+    thumb.addEventListener('click', () => {
+      goTo(i);
+      restartAutoplay();
+    });
+  });
+
+  restartAutoplay();
 }
 
 function renderRelatedProducts(allProducts, currentId) {
