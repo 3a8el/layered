@@ -68,19 +68,19 @@ function renderProductHero(product) {
   }
 }
 
-/* The old photo snaps up slightly (a quick overshoot) then shrinks away to
-   nothing; only once it's gone does the src actually swap, so there's never
-   a flash of the new image at the old (small) scale -- it grows in fresh
-   from zero, overshoots past full size, then settles. Same sequence for a
-   manual thumbnail click and for autoplay's automatic advance. */
+/* The old photo shrinks away to nothing; only once it's gone does the src
+   actually swap, so there's never a flash of the new image at the old
+   (small) scale -- it then grows back in fresh from zero up to full size.
+   Same sequence for a manual thumbnail click and for autoplay's automatic
+   advance. No overshoot on either end -- scale settles at exactly 1
+   instead of snapping past it. */
 function switchGalleryImage(mainImg, newSrc) {
   if (mainImg.getAttribute('src') === newSrc) return;
 
   gsap.timeline({ defaults: { overwrite: true } })
-    .to(mainImg, { scale: 1.08, duration: 0.12, ease: 'power1.out' })
-    .to(mainImg, { scale: 0, duration: 0.18, ease: 'power2.in' })
+    .to(mainImg, { scale: 0, duration: 0.22, ease: 'power2.in' })
     .call(() => { mainImg.src = newSrc; })
-    .fromTo(mainImg, { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(2.5)' });
+    .fromTo(mainImg, { scale: 0 }, { scale: 1, duration: 0.4, ease: 'power2.out' });
 }
 
 const GALLERY_AUTOPLAY_MS = 3500;
