@@ -106,15 +106,18 @@ function positionCartPanel() {
   panel.style.right = window.innerWidth > 768 ? `${getFlyoutRight()}px` : '';
 }
 
-/* Same springboard grow used for the nav menu panel's links -- each block
-   (header, items/empty-message, timer, footer) starts tiny and settles in
-   with a little overshoot, staggered so they cascade rather than pop in
-   together. Re-triggered on every open, not just the first. */
+/* Each block (header, items/empty-message, timer, footer) starts tiny and
+   grows in, staggered so they cascade rather than pop in together.
+   Deliberately no overshoot ease here (unlike the nav menu panel's
+   springboard) -- scaling past 100% inside the panel's own
+   overflow-y:auto briefly pushed content past its scrollable bounds,
+   flashing a scrollbar open for the duration of the animation. Re-
+   triggered on every open, not just the first. */
 function animateCartPanelContents(panel) {
   const pieces = panel.querySelectorAll('.cart-panel__header, .cart-item, .cart-panel__empty, .cart-panel__timer, .cart-panel__footer');
   gsap.set(pieces, { scale: 0.5, opacity: 0 });
   gsap.to(pieces, {
-    scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.8)',
+    scale: 1, opacity: 1, duration: 0.35, ease: 'power2.out',
     stagger: 0.06, overwrite: true,
   });
 }
