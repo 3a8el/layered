@@ -70,6 +70,56 @@ function showCheckoutError(message) {
   el.classList.toggle('is-visible', Boolean(message));
 }
 
+/* Selects enhanced by custom-select.js (neighborhood, delivery time, ...)
+   are display:none in the DOM -- the real, visible thing on screen is the
+   .custom-select wrapper it inserted right after itself. Highlighting or
+   scrolling to the hidden <select> itself would be invisible to the user,
+   so this resolves whichever element is actually the one they need to see. */
+function checkoutVisibleTarget(field) {
+  if (field.tagName === 'SELECT' && field.dataset.enhanced === 'true') {
+    return field.nextElementSibling?.querySelector('.custom-select__trigger') || field;
+  }
+  return field;
+}
+
+function clearCheckoutInvalidHighlights(form) {
+  form.querySelectorAll('.checkout__field--invalid').forEach(el => {
+    el.classList.remove('checkout__field--invalid');
+  });
+}
+
+/* Runs before every submit attempt. Browser-native required-field
+   validation can't be relied on here: custom-select.js hides the real
+   <select> elements (display:none) so it can render its own on-brand
+   dropdown, and hidden form controls are silently skipped by the
+   browser's own "please fill this in" prompt -- so without this, an
+   empty required select just fails to submit with zero feedback.
+   Finds the first empty/invalid required field in reading order,
+   scrolls to it, and highlights it in the brand's dark pink. */
+function validateCheckoutForm(form) {
+  clearCheckoutInvalidHighlights(form);
+
+  const requiredFields = Array.from(form.querySelectorAll('[required]')).filter(f => !f.disabled);
+  const firstInvalid = requiredFields.find(f => !f.checkValidity());
+
+  if (!firstInvalid) return true;
+
+  const target = checkoutVisibleTarget(firstInvalid);
+  target.classList.add('checkout__field--invalid');
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  if (typeof firstInvalid.focus === 'function') {
+    firstInvalid.focus({ preventScroll: true });
+  }
+
+  const clearOnInteraction = () => target.classList.remove('checkout__field--invalid');
+  firstInvalid.addEventListener('input', clearOnInteraction, { once: true });
+  firstInvalid.addEventListener('change', clearOnInteraction, { once: true });
+
+  showCheckoutError('Please fill in the highlighted field.');
+  return false;
+}
+
 /* Fills the name fields from the signed-in account — only when they're
    still empty, so it never clobbers something the person already typed
    (e.g. if they sign in mid-checkout via the modal). */
@@ -203,6 +253,8 @@ function wireCheckoutForm() {
       openAuthModal();
       return;
     }
+
+    if (!validateCheckoutForm(form)) return;
 
     const firstName = document.getElementById('checkoutFirstName').value.trim();
     const lastName  = document.getElementById('checkoutLastName').value.trim();

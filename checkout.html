@@ -121,7 +121,7 @@
     <a href="/" class="checkout__back">&laquo; back to cart</a>
 
     <!-- Order form + confirmation live in the same wrapper; JS toggles between them -->
-    <form class="checkout__grid" id="checkoutForm">
+    <form class="checkout__grid" id="checkoutForm" novalidate>
 
       <div class="checkout__form">
 
@@ -178,7 +178,7 @@
               </select>
 
               <input type="text" class="form-input" id="fullAddress" placeholder="Full Address" required />
-              <input type="text" class="form-input" id="floorApartment" placeholder="Floor / Apartment" />
+              <input type="text" class="form-input" id="floorApartment" placeholder="Floor / Apartment" required />
               <input type="tel" class="form-input" id="checkoutPhone" placeholder="Phone Number" required />
 
               <label class="form-checkbox">

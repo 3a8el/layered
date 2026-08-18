@@ -1543,6 +1543,27 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   box-shadow: 0 0 0 3px rgba(244, 132, 134, 0.2);
 }
 
+/* Applied by checkout.js to the first empty/invalid required field on a
+   failed submit attempt -- deliberately a darker, more saturated pink than
+   the everyday focus glow above so it reads as "fix this" rather than just
+   "this is focused". Targets .custom-select__trigger too, since selects
+   enhanced by custom-select.js are display:none and can't show a highlight
+   themselves -- checkout.js puts the class on their visible trigger instead. */
+.form-input.checkout__field--invalid,
+.form-select.checkout__field--invalid,
+.form-date input[type="date"].checkout__field--invalid,
+.custom-select__trigger.checkout__field--invalid {
+  border-color: #6E142A;
+  box-shadow: 0 0 0 3px rgba(110, 20, 42, 0.25);
+  animation: checkout-field-invalid-pulse 0.4s ease;
+}
+
+@keyframes checkout-field-invalid-pulse {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
 .form-select {
   appearance: none;
   -webkit-appearance: none;
