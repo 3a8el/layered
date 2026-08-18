@@ -1465,6 +1465,12 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .checkout__summary-col { grid-area: summary; position: sticky; top: 24px; }
 .checkout__place-col   { grid-area: place; }
 
+/* .auth-modal__error has no margin of its own -- inside the auth modal it
+   gets spacing for free from that form's own flex gap, but the place-order
+   button here isn't part of a gapped flex row, so the message sat flush
+   against the button with zero space between them. */
+#checkoutError.is-visible { margin-bottom: 16px; }
+
 @media (max-width: 900px) {
   .checkout__grid {
     grid-template-columns: 1fr;
@@ -1575,6 +1581,21 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 }
 
 .form-select:invalid { color: rgba(110, 20, 42, 0.4); }
+
+/* Unstyled, input[type="date"] keeps its own native UA appearance for the
+   day/month/year segments, which imposes browser-specific intrinsic sizing
+   on top of our padding -- taller/wider than the other fields on desktop,
+   and on iOS Safari specifically, collapsing to the width of just the date
+   text instead of filling its flex slot ("very thin" on iPhone). Resetting
+   appearance, same as .form-select already does below, makes it actually
+   respect our width/padding like every other field. The picker icon itself
+   is a separate WebKit shadow part (::-webkit-calendar-picker-indicator)
+   and stays visible/stylable even with the outer appearance reset. */
+.form-date input[type="date"] {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+}
 
 .form-date input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(19%) sepia(80%) saturate(1500%) hue-rotate(316deg);
