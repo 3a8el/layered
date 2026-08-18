@@ -2,13 +2,13 @@
 
 namespace App\Console\Commands;
 
-use App\Models\User;
+use App\Models\Admin;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('admin:create {email} {--first-name=Admin} {--last-name=User}')]
-#[Description('Create or promote a user to admin panel access, prompting for a password')]
+#[Description('Create or update an admin panel account, prompting for a password')]
 class CreateAdminCommand extends Command
 {
     public function handle(): int
@@ -30,17 +30,16 @@ class CreateAdminCommand extends Command
             return self::FAILURE;
         }
 
-        $user = User::updateOrCreate(
+        $admin = Admin::updateOrCreate(
             ['email' => $email],
             [
                 'first_name' => $this->option('first-name'),
                 'last_name' => $this->option('last-name'),
                 'password' => $password,
-                'is_admin' => true,
             ]
         );
 
-        $this->info("Admin ready: {$user->email}");
+        $this->info("Admin ready: {$admin->email}");
 
         return self::SUCCESS;
     }

@@ -5,9 +5,7 @@ namespace App\Filament\Resources\Users\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class UsersTable
@@ -31,9 +29,6 @@ class UsersTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('badge')
                     ->toggleable(isToggledHiddenByDefault: true),
-                IconColumn::make('is_admin')
-                    ->label('Admin')
-                    ->boolean(),
                 TextColumn::make('orders_count')
                     ->label('Orders')
                     ->counts('orders'),
@@ -42,16 +37,13 @@ class UsersTable
                     ->dateTime()
                     ->sortable(),
             ])
-            ->filters([
-                TernaryFilter::make('is_admin')
-                    ->label('Admin access'),
-            ])
             ->recordActions([
                 EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(),
                 ]),
             ]);
     }

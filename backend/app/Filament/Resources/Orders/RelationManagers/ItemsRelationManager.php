@@ -7,10 +7,11 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
-/* Order line items are a price/name snapshot taken at checkout (see
-   OrderItem model) — intentionally not editable here, since changing
-   them after the fact would desync the order from what was actually
-   charged and delivered. */
+/* Order line items are a price/name snapshot taken when the order was
+   placed (see OrderItem model) — intentionally not editable here, since
+   changing them after the fact would desync the order from what was
+   actually charged and delivered. Items are only ever set once, via the
+   repeater on OrderResource's create form. */
 class ItemsRelationManager extends RelationManager
 {
     protected static string $relationship = 'items';

@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Users\Schemas;
 
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
 class UserForm
@@ -35,9 +34,6 @@ class UserForm
                     ->tel(),
                 DatePicker::make('birthday'),
                 TextInput::make('badge'),
-                Toggle::make('is_admin')
-                    ->label('Admin access')
-                    ->helperText('Can sign in to this admin panel.'),
             ]);
     }
 }

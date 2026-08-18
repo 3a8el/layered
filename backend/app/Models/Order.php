@@ -16,11 +16,35 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Order extends Model
 {
+    private const SHIPPING_FEE = 50;
+
+    private const NORTH_COAST_SHIPPING_FEE = 250;
+
     protected function casts(): array
     {
         return [
             'delivery_date' => 'date',
         ];
+    }
+
+    public static function shippingFeeFor(?string $neighborhood): int
+    {
+        return $neighborhood === 'North Coast' ? self::NORTH_COAST_SHIPPING_FEE : self::SHIPPING_FEE;
+    }
+
+    /* #LYR-{year}{month}{monthly sequence, zero-padded to 3 digits}
+       e.g. #LYR-17001 = year 1 (2026, the business's first year) +
+       month 7 (July) + the 1st order placed that month. */
+    public static function nextOrderNumber(): string
+    {
+        $now = now();
+        $yearIndex = $now->year - 2026 + 1;
+
+        $monthlySequence = static::whereYear('created_at', $now->year)
+            ->whereMonth('created_at', $now->month)
+            ->count() + 1;
+
+        return sprintf('#LYR-%d%d%03d', $yearIndex, $now->month, $monthlySequence);
     }
 
     /**

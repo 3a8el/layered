@@ -4,8 +4,6 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -15,10 +13,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['first_name', 'last_name', 'email', 'password', 'phone', 'birthday', 'badge', 'is_admin'])]
-#[Hidden(['password', 'remember_token', 'is_admin'])]
+#[Fillable(['first_name', 'last_name', 'email', 'password', 'phone', 'birthday', 'badge'])]
+#[Hidden(['password', 'remember_token'])]
 #[Appends(['name'])]
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -26,11 +24,6 @@ class User extends Authenticatable implements FilamentUser
     public function getNameAttribute(): string
     {
         return trim("{$this->first_name} {$this->last_name}");
-    }
-
-    public function canAccessPanel(Panel $panel): bool
-    {
-        return $this->is_admin;
     }
 
     /**
@@ -44,7 +37,6 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'birthday' => 'date',
-            'is_admin' => 'boolean',
         ];
     }
 
