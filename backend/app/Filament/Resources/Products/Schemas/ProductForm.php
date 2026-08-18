@@ -4,34 +4,49 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Product;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Arr;
-use Illuminate\Support\HtmlString;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class ProductForm
 {
-    private static function isLegacyPath(string $path): bool
+    /**
+     * Images from before the uploader existed live on the *frontend's*
+     * server, not this disk -- fetchFileInformation(false) stops Filament
+     * from checking `Storage::disk('public')->exists($path)` (which would
+     * be false for those) and silently dropping them from the field. This
+     * custom URL resolver is what makes them (and normal uploads) actually
+     * previewable, removable, and reorderable through the same widget,
+     * using the same URL resolution as the storefront's own API.
+     */
+    private static function resolveUploadedFile(FileUpload $component, string $file, string | array | null $storedFileNames): array
     {
-        return str_starts_with($path, 'assets/') || str_starts_with($path, 'http://') || str_starts_with($path, 'https://');
+        return [
+            'name' => ($component->isMultiple() ? ($storedFileNames[$file] ?? null) : $storedFileNames) ?? basename($file),
+            'size' => self::fileSize($file),
+            'type' => null,
+            'url' => Product::resolveImageUrl($file),
+        ];
     }
 
-    private static function previewHtml(array $paths): HtmlString
+    /**
+     * The JS library behind this field (FilePond) treats a size of 0/unknown
+     * as "still uploading" and shows a perpetual "waiting for size... tap to
+     * cancel" spinner instead of the normal removable thumbnail. A legacy
+     * path has no cheap way to know its real size (it lives on the
+     * frontend's server), so it gets a placeholder value instead -- accuracy
+     * doesn't matter here, only that it's non-zero.
+     */
+    private static function fileSize(string $file): int
     {
-        if ($paths === []) {
-            return new HtmlString('<span style="color:#9ca3af;">None</span>');
+        try {
+            return Storage::disk('public')->size($file) ?: 1;
+        } catch (Throwable $e) {
+            return 1;
         }
-
-        $tags = collect($paths)->map(fn (string $path) => sprintf(
-            '<img src="%s" style="height:80px;width:80px;object-fit:cover;border-radius:8px;margin-right:8px;display:inline-block;" />',
-            e(Product::resolveImageUrl($path)),
-        ))->implode('');
-
-        return new HtmlString($tags);
     }
 
     public static function configure(Schema $schema): Schema
@@ -50,42 +65,19 @@ class ProductForm
                     ->minValue(0)
                     ->prefix('EGP'),
 
-                // Filament's FileUpload can only preview (and safely keep) a
-                // file that exists on its own configured disk. Images from
-                // before the uploader existed live on the *frontend's*
-                // server instead, so it can't see them -- opening a form
-                // like that and saving without re-uploading would silently
-                // drop the value. The hidden fields below carry the
-                // original value through the form's lifecycle untouched,
-                // merged back in on save. The Placeholders are what
-                // actually make it visible, using the same URL resolution
-                // as the storefront's own API -- no dependency on the
-                // backend being able to see the frontend's files at all.
-                Hidden::make('legacy_image')->dehydrated(false),
-                Placeholder::make('current_image_preview')
-                    ->label('Current main image')
-                    ->content(fn (?Product $record): HtmlString => self::previewHtml($record?->image ? [$record->image] : [])),
                 FileUpload::make('image')
+                    ->label('Main image')
                     ->image()
                     ->disk('public')
                     ->directory('products')
                     ->maxSize(5120)
                     ->required(fn (string $operation): bool => $operation === 'create')
-                    ->afterStateHydrated(function (FileUpload $component, $state, callable $set): void {
-                        if (is_string($state) && self::isLegacyPath($state)) {
-                            $set('legacy_image', $state);
-                            $component->state(null);
-                        }
-                    })
-                    ->dehydrateStateUsing(fn ($state, callable $get) => filled($state) ? $state : $get('legacy_image'))
-                    ->helperText('Drag and drop, or click to browse to replace the current photo shown above.'),
+                    ->fetchFileInformation(false)
+                    ->getUploadedFileUsing(self::resolveUploadedFile(...))
+                    ->helperText('Drag and drop, or click to browse to replace the current photo.'),
 
-                Hidden::make('legacy_images')->default([])->dehydrated(false),
-                Placeholder::make('current_gallery_preview')
-                    ->label('Current gallery images')
-                    ->content(fn (?Product $record): HtmlString => self::previewHtml($record?->images ?? [])),
                 FileUpload::make('images')
-                    ->label('Add gallery images')
+                    ->label('Gallery images')
                     ->image()
                     ->disk('public')
                     ->directory('products')
@@ -93,13 +85,9 @@ class ProductForm
                     ->multiple()
                     ->reorderable()
                     ->appendFiles()
-                    ->afterStateHydrated(function (FileUpload $component, $state, callable $set): void {
-                        $items = collect(Arr::wrap($state));
-                        $set('legacy_images', $items->filter(fn (string $path): bool => self::isLegacyPath($path))->values()->all());
-                        $component->state($items->reject(fn (string $path): bool => self::isLegacyPath($path))->values()->all());
-                    })
-                    ->dehydrateStateUsing(fn ($state, callable $get) => array_values(array_merge($get('legacy_images') ?? [], $state ?? [])))
-                    ->helperText('Photos already in the gallery from before this uploader existed are shown above and stay untouched — new uploads here are added alongside them.'),
+                    ->fetchFileInformation(false)
+                    ->getUploadedFileUsing(self::resolveUploadedFile(...))
+                    ->helperText('Drag to reorder, click the × to remove one, or add more.'),
 
                 Textarea::make('description')
                     ->required()
