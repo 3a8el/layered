@@ -330,7 +330,16 @@ path on both ends.
 
 ### Multiple files / broader change
 
-**Frontend** — re-run the tar+scp+extract from step 7 as-is. It only ever
+**Frontend** — first bump the `?v=` cache-buster on every CSS/JS link in
+the `*.html` files (e.g. `?v=20261030` → today's date). Hostinger's CDN caches
+`.css`/`.js` for up to 7 days (`max-age=604800`), so without a new `?v=`
+visitors keep getting the old CSS/JS alongside the new HTML. From Git Bash:
+
+```bash
+sed -i -E 's#\?v=[0-9]+"#?v=YYYYMMDD"#g' *.html
+```
+
+Then re-run the tar+scp+extract from step 7 as-is. It only ever
 contains frontend files (`backend/`, `tools/`, `.claude/` excluded), so it's
 safe to run anytime and can't touch `layered-backend/`.
 

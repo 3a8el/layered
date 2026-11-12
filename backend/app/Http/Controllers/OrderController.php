@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +45,18 @@ class OrderController extends Controller
 
         $products = Product::whereIn('slug', collect($data['items'])->pluck('slug'))->get()->keyBy('slug');
 
+        $outOfStock = $products->where('is_out_of_stock', true)->pluck('name');
+        if ($outOfStock->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'items' => ["{$outOfStock->join(', ', ' and ')} is sold out right now. Please remove it from your cart."],
+            ]);
+        }
+
         $minDate = now()->startOfDay()->addDays((int) $products->max('days_in_advance'));
+        $kitchenAvailableFrom = Setting::kitchenAvailableFrom();
+        if ($kitchenAvailableFrom && $kitchenAvailableFrom->gt($minDate)) {
+            $minDate = $kitchenAvailableFrom;
+        }
         if (Carbon::parse($data['delivery_date'])->lt($minDate)) {
             throw ValidationException::withMessages([
                 'delivery_date' => ["Earliest delivery date for this order is {$minDate->toDateString()}."],

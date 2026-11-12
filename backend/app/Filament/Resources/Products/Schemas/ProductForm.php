@@ -110,6 +110,10 @@ class ProductForm
                 Toggle::make('is_active')
                     ->label('Active (visible on the storefront)')
                     ->default(true),
+                Toggle::make('is_out_of_stock')
+                    ->label('Out of stock')
+                    ->helperText('Stays on the menu with a "Sold out" badge, but can\'t be added to the cart.')
+                    ->default(false),
             ]);
     }
 }

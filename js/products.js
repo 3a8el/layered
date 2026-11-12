@@ -10,26 +10,33 @@ async function getProducts() {
   return res.json();
 }
 
+function formatShortDate(date) {
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
 /* Qty control markup: carries the product data the cart needs
    (id/name/price/image/lastOrderTime) as data-* attributes so
    wireQtyButtons() can update the cart without extra lookups.
-   Reused by createMenuItem(), the product-hero, and cart rows. */
+   Reused by createMenuItem(), the product-hero, and cart rows.
+   Out-of-stock products get a disabled control (wireQtyButtons()
+   skips it), so they can't be added to the cart. */
 function createQtyControl(product) {
   const qty = getCartQty(product.id);
+  const disabled = product.outOfStock ? ' disabled' : '';
   return `
-    <div class="menu-item__qty qty-control"
+    <div class="menu-item__qty qty-control${product.outOfStock ? ' qty-control--disabled' : ''}"
       data-id="${product.id}"
       data-name="${product.name}"
       data-price="${product.price}"
       data-image="${product.image}"
       data-last-order="${product.lastOrderTime || ''}"
       data-days-advance="${product.daysInAdvance || 1}">
-      <button class="qty-btn qty-btn--minus" aria-label="Decrease">
+      <button class="qty-btn qty-btn--minus" aria-label="Decrease"${disabled}>
         <div class="qty-btn__face"><span class="qty-icon"></span></div>
         <div class="qty-btn__base"></div>
       </button>
       <span class="qty-value">${qty}</span>
-      <button class="qty-btn qty-btn--plus" aria-label="Increase">
+      <button class="qty-btn qty-btn--plus" aria-label="Increase"${disabled}>
         <div class="qty-btn__face"><span class="qty-icon qty-icon--plus"></span></div>
         <div class="qty-btn__base"></div>
       </button>
@@ -45,7 +52,10 @@ function createMenuItem(product) {
   const days = product.daysInAdvance;
 
   article.innerHTML = `
-    <img src="${product.image}" alt="${product.name}" class="menu-item__img" />
+    <div class="menu-item__media">
+      <img src="${product.image}" alt="${product.name}" class="menu-item__img" />
+      ${createSoldOutBadge(product)}
+    </div>
     <div class="menu-item__body">
       <div class="menu-item__data">
 
@@ -116,8 +126,12 @@ function flyToCart(sourceEl, imageUrl) {
     .to(cartBtn.querySelector('.nav-btn__face'), { scale: 1.15, duration: 0.12, ease: 'power2.out', yoyo: true, repeat: 1 }, '-=0.15');
 }
 
+function createSoldOutBadge(product) {
+  return product.outOfStock ? '<span class="sold-out-badge">Sold out</span>' : '';
+}
+
 function wireQtyButtons(root = document) {
-  root.querySelectorAll('.qty-control').forEach(control => {
+  root.querySelectorAll('.qty-control:not(.qty-control--disabled)').forEach(control => {
     const minus = control.querySelector('.qty-btn--minus');
     const plus  = control.querySelector('.qty-btn--plus');
     const value = control.querySelector('.qty-value');
@@ -133,6 +147,9 @@ function wireQtyButtons(root = document) {
     plus.addEventListener('click', () => {
       flyToCart(plus.querySelector('.qty-btn__face'), meta.image);
       setCartQty(id, getCartQty(id) + 1, meta);
+      // Optional chaining: if the analytics script is ad-blocked or fails to
+      // load, adding to cart must still work regardless.
+      window.umami?.track('add_to_cart', { product: meta.name, price: meta.price });
     });
 
     minus.addEventListener('click', () => {
@@ -143,7 +160,7 @@ function wireQtyButtons(root = document) {
   root.querySelectorAll('.qty-btn').forEach(btn => {
     const face = btn.querySelector('.qty-btn__face');
     gsap.set(face, { y: QTY_REST });
-    attachPress(btn, face, QTY_REST);
+    if (!btn.disabled) attachPress(btn, face, QTY_REST);
   });
 }
 
@@ -183,10 +200,44 @@ function wireMenuItemLinks(root = document) {
   });
 }
 
+/* "Sunday" within the coming week, "Nov 12" further out (where a bare
+   weekday name would be ambiguous). */
+function formatNearDate(date) {
+  const weekAhead = new Date();
+  weekAhead.setHours(0, 0, 0, 0);
+  weekAhead.setDate(weekAhead.getDate() + 7);
+  return date < weekAhead
+    ? date.toLocaleDateString('en-US', { weekday: 'long' })
+    : formatShortDate(date);
+}
+
+/* Kitchen-wide "fully booked" notice above the menu, set from the
+   dashboard. Hidden once the first available date is no later than
+   tomorrow anyway (nothing left to block). */
+async function renderKitchenFullNotice(list) {
+  const firstAvailable = parseIsoDate(await loadKitchenStatus());
+  const tomorrow = new Date();
+  tomorrow.setHours(0, 0, 0, 0);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  if (!firstAvailable || firstAvailable <= tomorrow) return;
+
+  const fullUntil = new Date(firstAvailable);
+  fullUntil.setDate(fullUntil.getDate() - 1);
+
+  const notice = document.createElement('div');
+  notice.className = 'menu__notice';
+  notice.innerHTML = `
+    <h3 class="menu__notice-title">The kitchen’s full till ${formatNearDate(fullUntil)}</h3>
+    <p class="menu__notice-text">Mama’s kitchen is fully booked. You can order now for ${formatNearDate(firstAvailable)} delivery.</p>
+  `;
+  list.before(notice);
+}
+
 async function renderMenu() {
   const list = document.querySelector('.menu__list');
   if (!list) return;
 
+  renderKitchenFullNotice(list);
   const products = await getProducts();
   products.forEach(product => list.appendChild(createMenuItem(product)));
   wireMenuItemLinks();

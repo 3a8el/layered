@@ -92,8 +92,31 @@ function getCartCutoff() {
   return new Date(Math.min(...times));
 }
 
+/* "2026-11-05" -> local midnight on that date (new Date("2026-11-05")
+   would be UTC midnight instead, i.e. the day before in some timezones). */
+function parseIsoDate(iso) {
+  if (!iso) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/* When the kitchen is fully booked: the first date it can deliver again
+   ("2026-11-05"), else null. Filled in by loadKitchenStatus(). */
+let kitchenAvailableFrom = null;
+
+async function loadKitchenStatus() {
+  try {
+    const res = await fetch(`${API_BASE}/kitchen`);
+    kitchenAvailableFrom = (await res.json()).availableFrom;
+  } catch {
+    // Treat the kitchen as open; the API still rejects a blocked date.
+  }
+  return kitchenAvailableFrom;
+}
+
 /* Earliest date a delivery can be scheduled for, respecting each
-   cart item's days-in-advance requirement and today's cutoff. */
+   cart item's days-in-advance requirement, today's cutoff, and the
+   kitchen being fully booked. */
 function getMinDeliveryDate() {
   const items = getCartItems();
   const maxDays = items.reduce((max, item) => Math.max(max, item.daysInAdvance || 1), 1);
@@ -105,7 +128,9 @@ function getMinDeliveryDate() {
   const date = new Date();
   date.setHours(0, 0, 0, 0);
   date.setDate(date.getDate() + daysToAdd);
-  return date;
+
+  const kitchenFrom = parseIsoDate(kitchenAvailableFrom);
+  return kitchenFrom && kitchenFrom > date ? kitchenFrom : date;
 }
 
 /* Keeps the small badge on the navbar cart icon in sync everywhere. */

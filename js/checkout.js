@@ -60,8 +60,9 @@ function setMinDeliveryDate() {
   const input = document.getElementById('deliveryDate');
   const iso = formatDateForInput(getMinDeliveryDate());
   input.min = iso;
-  input.value = iso;
+  if (!input.value || input.value < iso) input.value = iso;
 }
+
 
 function showCheckoutError(message) {
   const el = document.getElementById('checkoutError');
@@ -292,6 +293,8 @@ function wireCheckoutForm() {
         body: JSON.stringify(payload),
       });
 
+      window.umami?.track('order_placed', { order: order.number, revenue: order.total, currency: 'EGP' });
+
       localStorage.setItem('layered_last_order', JSON.stringify(order));
       clearCart();
       window.location.href = 'order-confirmation';
@@ -311,6 +314,7 @@ function initCheckoutPage() {
 
   renderOrderSummary();
   setMinDeliveryDate();
+  loadKitchenStatus().then(setMinDeliveryDate);
   prefillCheckoutName();
   loadSavedAddresses();
   wireCheckoutForm();

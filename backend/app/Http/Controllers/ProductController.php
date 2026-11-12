@@ -32,6 +32,7 @@ class ProductController extends Controller
             'daysInAdvance' => $product->days_in_advance,
             'lastOrderTime' => $product->last_order_time,
             'servings' => $product->servings,
+            'outOfStock' => $product->is_out_of_stock,
         ];
     }
 }

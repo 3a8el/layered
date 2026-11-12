@@ -24,7 +24,10 @@ function renderProductHero(product) {
 
   hero.innerHTML = `
     <div class="product-hero__media">
-      <img src="${product.image}" alt="${product.name}" class="product-hero__img" id="productHeroImg" />
+      <div class="product-hero__img-wrap">
+        <img src="${product.image}" alt="${product.name}" class="product-hero__img" id="productHeroImg" />
+        ${createSoldOutBadge(product)}
+      </div>
       ${galleryImages.length > 1 ? `
         <div class="product-hero__thumbs">
           ${galleryImages.map((src, i) => `

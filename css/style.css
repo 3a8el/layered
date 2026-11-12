@@ -306,6 +306,51 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   color: #F48486;
 }
 
+/* ─── KITCHEN FULL NOTICE ─────────────────────────────── */
+/* Shown above the list while the kitchen is marked fully booked. */
+.menu__notice {
+  width: var(--nav-width);
+  max-width: 1400px;
+  margin: 0 auto 24px;
+  padding: 24px 32px;
+  background: #FDE4E4;
+  border: 1px solid #F48486;
+  border-radius: 20px;
+}
+
+.menu__notice-title {
+  font-family: 'Brodaers', sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  color: #6E142A;
+  text-transform: uppercase;
+}
+
+.menu__notice-text {
+  margin-top: 8px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 170%;
+  color: #6E142A;
+}
+
+@media (max-width: 768px) {
+  .menu__notice {
+    margin-top: -8px; /* offsets the header's 24px margin down to 16px */
+    margin-bottom: 16px;
+  }
+
+  .menu__notice-title {
+    font-size: 20px;
+  }
+
+  .menu__notice-text {
+    font-size: 12px;
+  }
+}
+
 /* ─── ITEMS LIST ──────────────────────────────────────── */
 .menu__list {
   display: flex;
@@ -334,12 +379,53 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 }
 
 /* Product image */
+.menu-item__media {
+  position: relative;
+  flex-shrink: 0;
+}
+
 .menu-item__img {
+  display: block;
   width: 160px;
   height: 160px;
   object-fit: cover;
   border-radius: 20px;
   flex-shrink: 0;
+}
+
+/* ─── SOLD OUT BADGE ──────────────────────────────────── */
+.sold-out-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 12px;
+  background: #6E142A;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-family: 'Brodaers', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.1;
+  color: #FBE8BA;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(6deg);
+  pointer-events: none;
+}
+
+.product-hero__img-wrap .sold-out-badge {
+  left: 12px;
+  bottom: 20px;
+  padding: 14px 16px;
+  font-size: 20px;
+}
+
+/* Out of stock: +/- shown but greyed out and not clickable */
+.qty-control--disabled {
+  opacity: 0.4;
+}
+
+.qty-control--disabled .qty-btn {
+  cursor: not-allowed;
 }
 
 /* Body: data + qty side by side */
@@ -532,8 +618,12 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
     gap: 12px;
   }
 
+  .menu-item__media,
   .menu-item__img {
     width: 100%;
+  }
+
+  .menu-item__img {
     height: 200px;
   }
 
@@ -804,8 +894,14 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   flex-shrink: 0;
 }
 
-.product-hero__img {
+.product-hero__img-wrap {
+  position: relative;
   order: 2;
+  flex-shrink: 0;
+}
+
+.product-hero__img {
+  display: block;
   width: 390px;
   height: 390px;
   object-fit: cover;
@@ -945,8 +1041,12 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
     width: 100%;
   }
 
-  .product-hero__img {
+  .product-hero__img-wrap {
     order: 1;
+    width: 100%;
+  }
+
+  .product-hero__img {
     width: 100%;
     height: 220px;
   }
