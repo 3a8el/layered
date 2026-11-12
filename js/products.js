@@ -54,7 +54,7 @@ function createMenuItem(product) {
   article.innerHTML = `
     <div class="menu-item__media">
       <img src="${product.image}" alt="${product.name}" class="menu-item__img" />
-      ${createSoldOutBadge(product)}
+      ${createStockBadge(product)}
     </div>
     <div class="menu-item__body">
       <div class="menu-item__data">
@@ -126,8 +126,11 @@ function flyToCart(sourceEl, imageUrl) {
     .to(cartBtn.querySelector('.nav-btn__face'), { scale: 1.15, duration: 0.12, ease: 'power2.out', yoyo: true, repeat: 1 }, '-=0.15');
 }
 
-function createSoldOutBadge(product) {
-  return product.outOfStock ? '<span class="sold-out-badge">Sold out</span>' : '';
+/* "Sold out" takes priority over "Few left" if both are switched on. */
+function createStockBadge(product) {
+  if (product.outOfStock) return '<span class="sold-out-badge">Sold out</span>';
+  if (product.fewLeft) return '<span class="sold-out-badge sold-out-badge--few-left">Few left</span>';
+  return '';
 }
 
 function wireQtyButtons(root = document) {

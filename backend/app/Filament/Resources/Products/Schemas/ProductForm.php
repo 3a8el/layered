@@ -114,6 +114,10 @@ class ProductForm
                     ->label('Out of stock')
                     ->helperText('Stays on the menu with a "Sold out" badge, but can\'t be added to the cart.')
                     ->default(false),
+                Toggle::make('is_few_left')
+                    ->label('Few left')
+                    ->helperText('Shows a "Few left" badge. Still orderable as normal. "Out of stock" wins if both are on.')
+                    ->default(false),
             ]);
     }
 }

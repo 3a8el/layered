@@ -26,7 +26,7 @@ function renderProductHero(product) {
     <div class="product-hero__media">
       <div class="product-hero__img-wrap">
         <img src="${product.image}" alt="${product.name}" class="product-hero__img" id="productHeroImg" />
-        ${createSoldOutBadge(product)}
+        ${createStockBadge(product)}
       </div>
       ${galleryImages.length > 1 ? `
         <div class="product-hero__thumbs">

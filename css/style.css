@@ -412,6 +412,12 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   pointer-events: none;
 }
 
+/* Same badge, flipped colors */
+.sold-out-badge--few-left {
+  background: #FBE8BA;
+  color: #6E142A;
+}
+
 .product-hero__img-wrap .sold-out-badge {
   left: 12px;
   bottom: 20px;
@@ -665,7 +671,11 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
     row-gap: 12px;
   }
 
+  /* Tags on the first row stretch to fill it, so both rows span the
+     full card width (the wide tag below already does). */
   .tag {
+    flex: 1 1 auto;
+    justify-content: center;
     font-size: 12px;
   }
 

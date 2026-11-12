@@ -36,6 +36,8 @@ class ProductsTable
                     ->boolean(),
                 ToggleColumn::make('is_out_of_stock')
                     ->label('Out of stock'),
+                ToggleColumn::make('is_few_left')
+                    ->label('Few left'),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

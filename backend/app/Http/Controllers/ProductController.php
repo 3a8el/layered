@@ -33,6 +33,7 @@ class ProductController extends Controller
             'lastOrderTime' => $product->last_order_time,
             'servings' => $product->servings,
             'outOfStock' => $product->is_out_of_stock,
+            'fewLeft' => $product->is_few_left,
         ];
     }
 }
