@@ -2296,6 +2296,23 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   pointer-events: auto;
 }
 
+/* Page dim behind the open nav menu: below the navbar (z 150) so the
+   menu button still toggles it, above the page content. */
+.nav-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: rgba(37, 7, 14, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.nav-menu-overlay.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .nav-menu-panel__links {
   display: flex;
   flex-direction: column;

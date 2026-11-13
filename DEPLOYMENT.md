@@ -1,6 +1,25 @@
 # Deploying Layered to production
 
-Target: cPanel shared hosting at `145.223.105.33`, SSH port `65002`, user `u987458845`.
+> **Current server (since 2026-11-14 — migrated to a new Hostinger plan):**
+> `217.65.157.143`, SSH port `65002`, user `u383936417`, same `layered_deploy` key.
+> Site root: `~/domains/layered-eg.com/public_html` (backend in `layered-backend/`).
+> Database: `u383936417_layered`. Differences from the old plan described below:
+>
+> - `php` on the CLI is already 8.5 — no `/opt/alt/php85` alias needed.
+> - `exec()` is disabled, so `php artisan storage:link` fails. Create the link by
+>   hand from `layered-backend/`:
+>   `ln -s "$PWD/storage/app/public" public/storage`
+>   (it stores the absolute path — redo it, and `config:cache`, if the site folder
+>   is ever renamed).
+> - DNS: `api` is a plain **A record → `217.65.157.143`**, bypassing Hostinger's
+>   CDN (the CDN wouldn't serve the subdomain's SSL certificate). `@` and `www`
+>   stay on the CDN. Email (Titan MX/SPF/DKIM records) is unchanged.
+> - hPanel may offer a Node.js/Vite "build" flow for uploads because of the
+>   leftover `backend/package.json` — ignore it; this is a plain PHP site.
+>
+> Everything below still applies with these host/user/path values swapped in.
+
+Original target: cPanel shared hosting at `145.223.105.33`, SSH port `65002`, user `u987458845`.
 
 - Storefront: `https://layered-eg.com`
 - API + admin panel: `https://api.layered-eg.com`

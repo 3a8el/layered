@@ -79,15 +79,35 @@ function initNavMenuPanel() {
         stagger: 0.06, overwrite: true,
       }, '-=0.25');
   };
-  const close = () => {
-    panel.classList.remove('is-open');
+  const close = () => panel.classList.remove('is-open');
+
+  // Dims the page while the menu is open. It sits under the navbar but over
+  // everything else, so a click outside the menu lands on it (closing the
+  // menu via the capture listener below) instead of on a product card.
+  const overlay = document.createElement('div');
+  overlay.className = 'nav-menu-overlay';
+  document.body.appendChild(overlay);
+
+  // Other scripts close the menu by just removing .is-open (cart-panel.js,
+  // the auth modal, nav.js's back/forward-cache reset), so the overlay and
+  // the close animation follow the class itself rather than close().
+  new MutationObserver(() => {
+    const isOpen = panel.classList.contains('is-open');
+    overlay.classList.toggle('is-visible', isOpen);
+    if (isOpen) return;
     gsap.to(panel, { scale: 0.3, opacity: 0, duration: 0.2, ease: 'power2.in', overwrite: true });
     gsap.to(getSpringboardItems(), { scale: 0.5, opacity: 0, duration: 0.15, ease: 'power2.in', overwrite: true });
-  };
+  }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 
   menuBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     panel.classList.contains('is-open') ? close() : open();
+  });
+
+  // Following a link closes the menu -- "Our Menu" (/#menu) only scrolls
+  // when already on the home page, so there's no page load to do it.
+  panel.addEventListener('click', (e) => {
+    if (e.target.closest('a')) close();
   });
 
   // Capture phase — see cart-panel.js for why (avoids a stale e.target
