@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(curl -s -o /tmp/loginattempt2.json -w 'HTTP:%{http_code}\\\\n' -X POST http://127.0.0.1:8000/api/login -H 'Content-Type: application/json' -H 'Accept: application/json' -d '{\"email\":\"someone-else@example.com\",\"password\":\"wrongpass\"}')",
-      "Read(//tmp/**)",
-      "Bash(curl -s -i -X POST http://127.0.0.1:8000/api/login -H 'Content-Type: application/json' -H 'Accept: application/json' -d '{\"email\":\"nobody@example.com\",\"password\":\"wrongpass\"}')"
-    ]
-  }
-}

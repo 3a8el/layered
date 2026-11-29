@@ -303,7 +303,7 @@ From `d:\Layered` (repo root, not `backend/`). **Git Bash**:
 
 ```bash
 cd /d/Layered
-tar --exclude='backend' --exclude='tools' --exclude='.claude' --exclude='DEPLOYMENT.md' -czf /tmp/frontend.tar.gz .
+tar --exclude='backend' --exclude='tools' --exclude='.claude' --exclude='DEPLOYMENT.md' --exclude='CLAUDE.md' --exclude='CHANGELOG.md' --exclude='.git' --exclude='.gitignore' -czf /tmp/frontend.tar.gz .
 scp -P 65002 /tmp/frontend.tar.gz u987458845@145.223.105.33:~/frontend.tar.gz
 ssh -p 65002 u987458845@145.223.105.33 "tar -xzf ~/frontend.tar.gz -C ~/domains/layered-eg.com/public_html && rm ~/frontend.tar.gz"
 ```
@@ -313,7 +313,7 @@ this account, learned the hard way in step 3):
 
 ```powershell
 cd D:\Layered
-tar --exclude='backend' --exclude='tools' --exclude='.claude' --exclude='DEPLOYMENT.md' -czf $env:TEMP\frontend.tar.gz .
+tar --exclude='backend' --exclude='tools' --exclude='.claude' --exclude='DEPLOYMENT.md' --exclude='CLAUDE.md' --exclude='CHANGELOG.md' --exclude='.git' --exclude='.gitignore' -czf $env:TEMP\frontend.tar.gz .
 scp -i $env:USERPROFILE\.ssh\layered_deploy -P 65002 $env:TEMP\frontend.tar.gz u987458845@145.223.105.33:~/frontend.tar.gz
 ssh -i $env:USERPROFILE\.ssh\layered_deploy -p 65002 u987458845@145.223.105.33 "tar -xzf ~/frontend.tar.gz -C ~/domains/layered-eg.com/public_html && rm ~/frontend.tar.gz"
 ```

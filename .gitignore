@@ -1,0 +1,6 @@
+# Personal Claude Code settings: differ per person and machine
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+.DS_Store
+Thumbs.db
