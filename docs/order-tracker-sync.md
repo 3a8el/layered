@@ -16,7 +16,8 @@ to retype them.
    updates made in the tracker are safe.
 
 Running the sync twice is harmless, because each website order always gets
-the same id in the tracker (`web-LYR-…`).
+the same id in the tracker (`web-LYR-…`). Orders the owner already typed in by
+hand are recognised by their website order number and skipped.
 
 ---
 
@@ -59,9 +60,13 @@ When I say "sync website orders":
    feed has a "tracker" object. Its "id" is the document id to use
    (orders/<id>).
 
-3. For each order in the feed:
-   - If orders/<id> already exists in the tracker, skip it. Never change,
-     overwrite or delete an existing order.
+3. First read all existing orders in the tracker. Then, for each order in
+   the feed:
+   - If orders/<id> already exists, skip it.
+   - If any existing order has the same website order number in its
+     "orderNo" field (compare ignoring a leading "#", so "LYR-111015" and
+     "#LYR-111015" match), skip it. It was entered by hand.
+   - Never change, overwrite or delete an existing order.
    - If it doesn't exist and the feed's "status" is "cancelled", skip it.
    - Otherwise create orders/<id> with exactly the fields of the "tracker"
      object, unchanged.

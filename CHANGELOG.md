@@ -24,7 +24,7 @@ change, and is it live?" summary.
   excluded from the frontend deploy. (`DEPLOYMENT.md`, `CLAUDE.md`)
 - **Deploy needs:** `php artisan migrate --force`, `ORDERS_FEED_TOKEN` in the
   server `.env`, then `config:cache` + `route:cache`.
-- Deployed: yes, 2026-11-29 (code + migration). `ORDERS_FEED_TOKEN` NOT set yet, so the feed is still off.
+- Deployed: yes, 2026-11-29 (code + migration). `ORDERS_FEED_TOKEN` set on the server the same day; feed is live. Sync instructions now also skip orders already typed into the tracker by hand (matched by order number).
 
 ## 2026-11-29 — Mohammad Alakel (guest checkout)
 - Customer sign-in/accounts switched off on the storefront. The nav menu has no
