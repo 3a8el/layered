@@ -24,7 +24,7 @@ change, and is it live?" summary.
   excluded from the frontend deploy. (`DEPLOYMENT.md`, `CLAUDE.md`)
 - **Deploy needs:** `php artisan migrate --force`, `ORDERS_FEED_TOKEN` in the
   server `.env`, then `config:cache` + `route:cache`.
-- Deployed: no
+- Deployed: yes, 2026-11-29 (code + migration). `ORDERS_FEED_TOKEN` NOT set yet, so the feed is still off.
 
 ## 2026-11-29 — Mohammad Alakel (guest checkout)
 - Customer sign-in/accounts switched off on the storefront. The nav menu has no
@@ -42,7 +42,7 @@ change, and is it live?" summary.
   `backend/app/Providers/AppServiceProvider.php`, `js/checkout.js`, `checkout.html`)
 - Cache-buster bumped to `?v=2026112901` on all pages.
 - No migrations. Backend deploy needs `config:cache` + `route:cache` (routes changed).
-- Deployed: no
+- Deployed: yes, 2026-11-29 (frontend + backend, commit adaa5a7)
 
 ## 2026-11-29 — Mohammad Alakel
 - Added `CLAUDE.md` (project guide + collaboration rules) and this changelog,
