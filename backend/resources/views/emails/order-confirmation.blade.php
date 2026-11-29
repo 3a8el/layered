@@ -135,7 +135,8 @@ Payment: {{ ucfirst($order->payment_method) }}
 </td>
 </tr>
 
-{{-- BUTTON --}}
+{{-- BUTTON: only when customer accounts are on (the link goes to the profile page) --}}
+@if ($viewOrderUrl)
 <tr>
 <td align="center" style="padding-top:28px;">
 <a href="{{ $viewOrderUrl }}" style="display:inline-block; width:80%; background-color:#FEFBF3; border:1px solid #6E142A; border-radius:999px; padding:16px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:0.02em; color:#F48486; text-decoration:none; text-align:center;">
@@ -143,6 +144,7 @@ View My Order
 </a>
 </td>
 </tr>
+@endif
 
 <tr>
 <td align="center" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#6E142A; font-size:13px; padding-top:16px;">

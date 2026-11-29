@@ -260,8 +260,8 @@ function wireEditModal() {
 }
 
 function initProfilePage() {
-  // No one's signed in — there's nothing to show here.
-  if (!getUser()) {
+  // No one's signed in (or accounts are switched off), so there's nothing to show here.
+  if (!CUSTOMER_ACCOUNTS_ENABLED || !getUser()) {
     window.location.href = '/';
     return;
   }

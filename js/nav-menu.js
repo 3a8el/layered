@@ -8,6 +8,12 @@ function renderNavMenuAccount() {
   const account = document.getElementById('navMenuAccount');
   if (!account) return;
 
+  if (!CUSTOMER_ACCOUNTS_ENABLED) {
+    account.innerHTML = '';
+    account.style.display = 'none';
+    return;
+  }
+
   const user = getUser();
 
   if (!user) {

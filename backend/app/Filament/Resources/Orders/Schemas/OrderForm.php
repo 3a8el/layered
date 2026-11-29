@@ -54,6 +54,8 @@ class OrderForm
                             $set('shipping_fee', Order::shippingFeeFor($state));
                         }
                     }),
+                TextInput::make('delivery_name')
+                    ->label('Name on order'),
                 TextInput::make('delivery_full_address')
                     ->label('Delivery address')
                     ->required(),

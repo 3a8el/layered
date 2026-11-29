@@ -95,6 +95,7 @@ backend/               Laravel 13 + Filament 5 (PHP ^8.3)
   database/migrations  Schema history; always add a new migration, never edit an old one
   resources/views/emails  Branded order-confirmation / password-reset emails
 tools/                 Bundled Windows PHP + Composer for local dev (not deployed)
+docs/                  Guides (not deployed), e.g. order-tracker-sync.md
 DEPLOYMENT.md          Server details and the full deploy procedure
 CHANGELOG.md           Shared human-readable log of changes (see above)
 ```
@@ -124,6 +125,14 @@ CHANGELOG.md           Shared human-readable log of changes (see above)
 - **Kitchen availability**: `Setting::kitchenAvailableFrom()` is a site-wide
   "kitchen is full until…" date, exposed at `GET /api/kitchen`.
 - Settings are a simple key/value table (`App\Models\Setting`).
+- **Guest checkout:** customer sign-in is off on the storefront
+  (`CUSTOMER_ACCOUNTS_ENABLED` in `js/auth.js`). `POST /api/orders` is public
+  and creates or reuses the customer record by email.
+- **Owner's order tracker:** `GET /api/orders-feed` (`OrdersFeedController`,
+  secret `ORDERS_FEED_TOKEN`) gives website orders in the format of the owner's
+  Claude order-tracker artifact. The owner's Claude copies them in. If you
+  change order fields or product slugs, check `trackerRecord()` still matches.
+  See [docs/order-tracker-sync.md](docs/order-tracker-sync.md).
 
 ---
 

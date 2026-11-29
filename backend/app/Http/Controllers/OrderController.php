@@ -6,11 +6,13 @@ use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
@@ -28,20 +30,19 @@ class OrderController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.slug' => ['required', 'string', 'exists:products,slug'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'email' => ['required', 'email'],
-            'address_id' => ['nullable', 'integer', 'exists:addresses,id'],
-            'label' => ['nullable', 'string', 'max:255'],
-            'neighborhood' => ['required_without:address_id', 'string', 'max:255'],
-            'full_address' => ['required_without:address_id', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'neighborhood' => ['required', 'string', 'max:255'],
+            'full_address' => ['required', 'string', 'max:255'],
             'floor_apartment' => ['nullable', 'string', 'max:255'],
-            'phone' => ['required_without:address_id', 'string', 'max:50'],
-            'save_address' => ['boolean'],
+            'phone' => ['required', 'string', 'max:50'],
             'delivery_date' => ['required', 'date'],
             'delivery_time_slot' => ['required', 'string'],
             'payment_method' => ['required', 'string', 'in:instapay'],
         ]);
 
-        $user = $request->user();
+        $data['email'] = strtolower(trim($data['email']));
 
         $products = Product::whereIn('slug', collect($data['items'])->pluck('slug'))->get()->keyBy('slug');
 
@@ -63,35 +64,19 @@ class OrderController extends Controller
             ]);
         }
 
-        $address = null;
-        if (! empty($data['address_id'])) {
-            $address = $user->addresses()->findOrFail($data['address_id']);
-        } elseif ($request->boolean('save_address')) {
-            $address = $user->addresses()->create([
-                'label' => $data['label'] ?? null,
-                'neighborhood' => $data['neighborhood'],
-                'full_address' => $data['full_address'],
-                'floor_apartment' => $data['floor_apartment'] ?? null,
-                'phone' => $data['phone'],
-                'is_default' => $user->addresses()->doesntExist(),
-            ]);
-        }
-
-        $deliveryFullAddress = $address ? $address->full_address : $data['full_address'];
-        $deliveryNeighborhood = $address ? $address->neighborhood : $data['neighborhood'];
-        $deliveryPhone = $address ? $address->phone : $data['phone'];
-
         $subtotal = collect($data['items'])->sum(fn ($item) => $products[$item['slug']]->price * $item['quantity']);
-        $shippingFee = Order::shippingFeeFor($deliveryNeighborhood);
+        $shippingFee = Order::shippingFeeFor($data['neighborhood']);
         $total = $subtotal + $shippingFee;
 
-        $order = DB::transaction(function () use ($data, $user, $address, $deliveryFullAddress, $deliveryNeighborhood, $deliveryPhone, $subtotal, $shippingFee, $total, $products) {
+        $order = DB::transaction(function () use ($data, $subtotal, $shippingFee, $total, $products) {
+            $user = $this->customerFor($data);
+
             $order = $user->orders()->create([
                 'order_number' => Order::nextOrderNumber(),
-                'address_id' => $address?->id,
-                'delivery_full_address' => $deliveryFullAddress,
-                'delivery_neighborhood' => $deliveryNeighborhood,
-                'delivery_phone' => $deliveryPhone,
+                'delivery_name' => trim("{$data['first_name']} {$data['last_name']}"),
+                'delivery_full_address' => $this->fullAddress($data),
+                'delivery_neighborhood' => $data['neighborhood'],
+                'delivery_phone' => $data['phone'],
                 'delivery_email' => $data['email'],
                 'delivery_date' => $data['delivery_date'],
                 'delivery_time_slot' => $data['delivery_time_slot'],
@@ -126,6 +111,42 @@ class OrderController extends Controller
         }
 
         return response()->json($this->transform($order), 201);
+    }
+
+    /* Customers check out without signing in (customer accounts are switched
+       off on the storefront for now), so the customer record is created
+       from the checkout details, keyed by email. A returning email gets the
+       order added to its existing record. That record's name and phone are
+       left alone (only a missing phone is filled in), so a stranger typing
+       someone else's email can't overwrite their details. The order itself
+       keeps its own copy of the delivery details either way. */
+    private function customerFor(array $data): User
+    {
+        $user = User::firstOrCreate(
+            ['email' => $data['email']],
+            [
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'phone' => $data['phone'],
+                // Nobody knows this password. The account can only be signed
+                // into after a "forgot password" reset, if accounts come back.
+                'password' => Str::random(64),
+                'badge' => "Mama's Favorite",
+            ],
+        );
+
+        if (! $user->wasRecentlyCreated && blank($user->phone)) {
+            $user->update(['phone' => $data['phone']]);
+        }
+
+        return $user;
+    }
+
+    private function fullAddress(array $data): string
+    {
+        return filled($data['floor_apartment'] ?? null)
+            ? "{$data['full_address']}, {$data['floor_apartment']}"
+            : $data['full_address'];
     }
 
     private function transform(Order $order): array

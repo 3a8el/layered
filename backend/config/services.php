@@ -28,6 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Secret key for GET /api/orders-feed (OrdersFeedController), used by the
+    // owner's Claude sync to copy website orders into their order tracker.
+    // Leave empty to switch the feed off.
+    'orders_feed' => [
+        'token' => env('ORDERS_FEED_TOKEN'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

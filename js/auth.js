@@ -8,6 +8,14 @@
 
 const USER_KEY = 'layered_user';
 
+/* Customer sign-in / accounts are switched off for now: the nav menu shows
+   no Sign In / profile row, the profile page redirects home, and checkout
+   is guest-only (the backend creates the customer record from the order).
+   The account code below and the API's auth routes are kept so this can be
+   turned back on, but checkout.js would also need its sign-in and
+   saved-address handling restored (see git history). */
+const CUSTOMER_ACCOUNTS_ENABLED = false;
+
 const AVATAR_SVG = `
   <svg viewBox="0 0 24 24" fill="currentColor">
     <circle cx="12" cy="9" r="4" />

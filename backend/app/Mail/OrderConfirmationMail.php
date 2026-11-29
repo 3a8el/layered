@@ -27,8 +27,6 @@ class OrderConfirmationMail extends Mailable
 
     public function content(): Content
     {
-        $frontendUrl = rtrim(config('app.frontend_url'), '/');
-
         return new Content(
             view: 'emails.order-confirmation',
             with: [
@@ -38,7 +36,11 @@ class OrderConfirmationMail extends Mailable
                 'whatsappLink' => 'https://wa.me/201041988383?text='.rawurlencode(
                     "Hi! Here's my payment receipt for order {$this->order->order_number}."
                 ),
-                'viewOrderUrl' => "{$frontendUrl}/profile#orders",
+                // Customer accounts are switched off on the storefront for
+                // now, so there's no profile page to link to. Set this back
+                // to rtrim(config('app.frontend_url'), '/').'/profile#orders'
+                // when they return.
+                'viewOrderUrl' => null,
             ],
         );
     }

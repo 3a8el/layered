@@ -9,6 +9,41 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-11-29 — Mohammad Alakel (orders feed for the owner's tracker)
+- New private `GET /api/orders-feed` lists recent website orders in the format
+  of the owner's Claude order-tracker artifact, so the owner's Claude can copy
+  new orders in. Protected by `ORDERS_FEED_TOKEN` (Bearer header or `?key=`).
+  The feed is off until that's set.
+  (`backend/app/Http/Controllers/OrdersFeedController.php`, `backend/routes/api.php`,
+  `backend/config/services.php`, `backend/.env.example`)
+- Orders now store the name typed at checkout (`delivery_name`), filled in for
+  existing orders from the customer record. Shown in the dashboard order form.
+  (new migration `2026_11_29_120000_add_delivery_name_to_orders_table.php`,
+  `backend/app/Models/Order.php`, `OrderController.php`, `OrderForm.php`)
+- Setup + owner instructions: `docs/order-tracker-sync.md`. `docs/` is
+  excluded from the frontend deploy. (`DEPLOYMENT.md`, `CLAUDE.md`)
+- **Deploy needs:** `php artisan migrate --force`, `ORDERS_FEED_TOKEN` in the
+  server `.env`, then `config:cache` + `route:cache`.
+- Deployed: no
+
+## 2026-11-29 — Mohammad Alakel (guest checkout)
+- Customer sign-in/accounts switched off on the storefront. The nav menu has no
+  Sign In/profile row, `/profile` redirects home, and the "View My Order" button
+  is gone from the confirmation email. Controlled by `CUSTOMER_ACCOUNTS_ENABLED`
+  in `js/auth.js`. The API's auth routes are still there.
+  (`js/auth.js`, `js/nav-menu.js`, `js/profile.js`, `backend/app/Mail/OrderConfirmationMail.php`,
+  `backend/resources/views/emails/order-confirmation.blade.php`)
+- Checkout no longer needs sign-in. `POST /api/orders` is public (5/min per IP)
+  and creates the customer record from the checkout name/email/phone, or adds
+  the order to the existing customer with that email without changing their
+  details. Removed the saved-address picker and the "Save this information"
+  checkbox. Orders now also store floor/apartment in the delivery address.
+  (`backend/app/Http/Controllers/OrderController.php`, `backend/routes/api.php`,
+  `backend/app/Providers/AppServiceProvider.php`, `js/checkout.js`, `checkout.html`)
+- Cache-buster bumped to `?v=2026112901` on all pages.
+- No migrations. Backend deploy needs `config:cache` + `route:cache` (routes changed).
+- Deployed: no
+
 ## 2026-11-29 — Mohammad Alakel
 - Added `CLAUDE.md` (project guide + collaboration rules) and this changelog,
   ahead of inviting a second editor. (`CLAUDE.md`, `CHANGELOG.md`)
