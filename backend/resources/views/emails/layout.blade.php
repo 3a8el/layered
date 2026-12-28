@@ -37,7 +37,7 @@ Have a question? Reach out!
 </tr>
 <tr>
 <td style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:13px; padding-bottom:20px;">
-<a href="mailto:hello@layered.eg" style="color:#FEF7E8; text-decoration:underline;">Email Us</a>
+<a href="mailto:hello@layered-eg.com" style="color:#FEF7E8; text-decoration:underline;">Email Us</a>
 &nbsp;&middot;&nbsp;
 <a href="https://www.instagram.com/layered_eg" style="color:#FEF7E8; text-decoration:underline;">Slide into our DMs</a>
 </td>
@@ -62,7 +62,7 @@ The kitchen schedule
 <tr>
 <td style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:rgba(254,247,232,0.8); font-size:13px; line-height:1.6; padding-bottom:20px;">
 Made fresh per order.<br>
-Next-day delivery &bull; Last order at 6:00 PM
+Next-day delivery &bull; Last order at 9:00 PM
 </td>
 </tr>
 <tr>

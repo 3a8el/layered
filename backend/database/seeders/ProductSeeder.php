@@ -22,7 +22,7 @@ class ProductSeeder extends Seeder
                 'description' => "Fluffy, impossibly creamy, with a pull that feels almost like ice cream — but isn't — our <strong>silken cream</strong> is layered over <strong>Mama's homemade biscuit</strong> and crowned with a thick layer of <strong>feuilletine and fine chocolate</strong>, giving an extra kick of flavor and crunch for your taste buds.",
                 'allergens' => 'contains dairy, nuts and gluten',
                 'days_in_advance' => 1,
-                'last_order_time' => '6:00 PM',
+                'last_order_time' => '9:00 PM',
                 'servings' => '6-8 servings',
             ],
             [
@@ -33,7 +33,7 @@ class ProductSeeder extends Seeder
                 'description' => "Our <strong>own halawa, made in-house</strong>, folded into a from-scratch cream with a kick of coffee that pairs perfectly with it, layered over <strong>Mama's homemade biscuit</strong> and finished with <strong>halawa shaar and pistachios</strong> on top. Familiar, then suddenly not.",
                 'allergens' => 'contains dairy, nuts and gluten',
                 'days_in_advance' => 1,
-                'last_order_time' => '6:00 PM',
+                'last_order_time' => '9:00 PM',
                 'servings' => '6-8 servings',
             ],
             [
@@ -45,7 +45,7 @@ class ProductSeeder extends Seeder
                 'description' => 'Golden, <strong>buttery dulce de leche cream</strong> with a subtle coffee infusion that deepens the flavor, folded over <strong>Mama\'s homemade biscuit</strong> and crowned with our toasted, <strong>caramelized nuts</strong>. Deep, luxurious, and quietly indulgent.',
                 'allergens' => 'contains dairy, nuts and gluten',
                 'days_in_advance' => 1,
-                'last_order_time' => '6:00 PM',
+                'last_order_time' => '9:00 PM',
                 'servings' => '6-8 servings',
             ],
             [
@@ -56,7 +56,7 @@ class ProductSeeder extends Seeder
                 'description' => 'An emerald dream. Our <strong>velvet pistachio cream</strong>, layered between <strong>Mama\'s homemade biscuit</strong> and finished with <strong>white chocolate and crushed pistachios</strong>, carries that Arabic, mastik-earthy aroma through the core. Elegant, nutty, and mesmerizing.',
                 'allergens' => 'contains dairy, nuts and gluten',
                 'days_in_advance' => 1,
-                'last_order_time' => '6:00 PM',
+                'last_order_time' => '9:00 PM',
                 'servings' => '6-8 servings',
             ],
         ];

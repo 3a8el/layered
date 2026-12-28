@@ -116,7 +116,7 @@ class ProductForm
                 TextInput::make('last_order_time')
                     ->label('Last order time')
                     ->required()
-                    ->helperText('e.g. 6:00 PM'),
+                    ->helperText('e.g. 9:00 PM'),
                 Toggle::make('is_active')
                     ->label('Active (visible on the storefront)')
                     ->default(true),

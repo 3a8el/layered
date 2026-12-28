@@ -14,8 +14,8 @@ function updateCartCountdown() {
   const subEl        = document.getElementById('cartTimerSub');
   // getCartCutoff() only knows about items actually in the cart, so it's
   // null when the cart is empty -- the timer still needs to show
-  // something, so fall back to the kitchen's standard 6 PM close.
-  const cutoff        = getCartCutoff() || getEgyptTimeToday(18, 0);
+  // something, so fall back to the kitchen's standard 9 PM close.
+  const cutoff        = getCartCutoff() || getEgyptTimeToday(21, 0);
 
   if (cartCountdownInterval) clearInterval(cartCountdownInterval);
   if (!cutoff) return;
