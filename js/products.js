@@ -48,6 +48,7 @@ function createMenuItem(product) {
   const article = document.createElement('article');
   article.className = 'menu-item';
   article.dataset.id = product.id;
+  article.dataset.size = product.size || 'full';
 
   const days = product.daysInAdvance;
 
@@ -236,6 +237,51 @@ async function renderKitchenFullNotice(list) {
   list.before(notice);
 }
 
+/* ─── SIZE TABS ───────────────────────────────────────────
+   The Full Table (size "full", large trays) / The Minis ("mini", small
+   trays). Every card is rendered once; switching tabs just hides the
+   other size, so the qty buttons stay wired. A product's size is set in
+   the dashboard ("Menu tab"). */
+const TAB_DESCRIPTIONS = { full: 'serves 6-8', mini: 'just for you' };
+
+function fillMenuTabPrices(products) {
+  Object.keys(TAB_DESCRIPTIONS).forEach(size => {
+    const el = document.querySelector(`[data-tab-desc="${size}"]`);
+    if (!el) return;
+    const prices = products.filter(p => (p.size || 'full') === size).map(p => Number(p.price));
+    el.textContent = prices.length
+      ? `${TAB_DESCRIPTIONS[size]} · from EGP ${Math.min(...prices)}`
+      : `${TAB_DESCRIPTIONS[size]} · coming soon`;
+  });
+}
+
+function showMenuSize(size) {
+  document.querySelectorAll('.menu-tab').forEach(tab => {
+    const active = tab.dataset.size === size;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+
+  let visible = 0;
+  document.querySelectorAll('.menu__list .menu-item').forEach(item => {
+    const show = item.dataset.size === size;
+    item.hidden = !show;
+    if (show) visible++;
+  });
+
+  const empty = document.querySelector('.menu__empty');
+  if (empty) empty.hidden = visible > 0;
+
+  // Hidden cards had no height, so scroll-triggered reveals need new positions.
+  if (window.ScrollTrigger) ScrollTrigger.refresh();
+}
+
+function wireMenuTabs() {
+  document.querySelectorAll('.menu-tab').forEach(tab => {
+    tab.addEventListener('click', () => showMenuSize(tab.dataset.size));
+  });
+}
+
 async function renderMenu() {
   const list = document.querySelector('.menu__list');
   if (!list) return;
@@ -244,6 +290,9 @@ async function renderMenu() {
   const products = await getProducts();
   products.forEach(product => list.appendChild(createMenuItem(product)));
   wireMenuItemLinks();
+  fillMenuTabPrices(products);
+  wireMenuTabs();
+  showMenuSize('full');
   document.dispatchEvent(new CustomEvent('menu:rendered'));
 }
 

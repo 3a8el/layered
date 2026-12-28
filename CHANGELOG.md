@@ -9,6 +9,22 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-12-28 — Mohammad Alakel (menu size tabs)
+- Menu page: new tab bar under "All Goodies" to switch between **The Full
+  Table** (large trays) and **The Minis** (small trays). Each tab shows a
+  thumbnail and "from EGP …", taken from the cheapest product in that size, or
+  "coming soon" when there are none. The Minis tab shows a "coming soon" note
+  until minis are added.
+  (`index.html`, `css/style.css`, `js/products.js`,
+  `assets/images/menu-tab-full-table.png`, `assets/images/menu-tab-minis.png`)
+- Products now have a size (`full` / `mini`), set in the dashboard as "Menu
+  tab". Existing products default to `full`. The products API returns `size`.
+  (new migration `2026_12_28_120000_add_size_to_products_table.php`,
+  `backend/app/Models/Product.php`, `ProductController.php`, `ProductForm.php`)
+- Cache-buster bumped to `?v=2026122801` on all pages.
+- **Deploy needs:** `php artisan migrate --force`, then `config:cache` + `route:cache`.
+- Deployed: no
+
 ## 2026-11-29 — Mohammad Alakel (orders feed for the owner's tracker)
 - New private `GET /api/orders-feed` lists recent website orders in the format
   of the owner's Claude order-tracker artifact, so the owner's Claude can copy

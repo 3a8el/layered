@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Product;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -59,6 +60,15 @@ class ProductForm
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->helperText('Used in the product URL — must be unique.'),
+                Select::make('size')
+                    ->label('Menu tab')
+                    ->options([
+                        'full' => 'The Full Table (large tray)',
+                        'mini' => 'The Minis (small tray)',
+                    ])
+                    ->default('full')
+                    ->required()
+                    ->helperText('Which tab this product shows under on the menu.'),
                 TextInput::make('price')
                     ->required()
                     ->numeric()

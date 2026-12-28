@@ -24,6 +24,7 @@ class ProductController extends Controller
         return [
             'id' => $product->slug,
             'name' => $product->name,
+            'size' => $product->size ?? 'full',
             'price' => $product->price,
             'image' => Product::resolveImageUrl($product->image),
             'images' => collect($product->images ?? [])->map(Product::resolveImageUrl(...))->all(),
