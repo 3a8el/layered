@@ -24,7 +24,7 @@ change, and is it live?" summary.
   a "Working for Yara" section (always a branch + pull request, never deploy,
   point her to the admin dashboard for content), and a rewritten deploy
   section. `main` = live.
-- Deployed: n/a (takes effect once the `DEPLOY_*` secrets are added)
+- Active since 2026-12-28: secrets added, `main` protected by a ruleset (pull request + 1 approval; repo admin can bypass). First automatic run (46d634a) succeeded, with all steps green.
 
 ## 2026-12-28 — Mohammad Alakel (menu size tabs)
 - Menu page: new tab bar under "All Goodies" to switch between **The Full
