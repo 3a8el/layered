@@ -351,6 +351,140 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   }
 }
 
+/* ─── SIZE TABS ───────────────────────────────────────── */
+/* The Full Table / The Minis. Sits 24px below
+   the header (its margin-bottom) and 24px above the list. */
+.menu-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  width: var(--nav-width);
+  max-width: 1400px;
+  margin: 0 auto 24px;
+  background: #FEF7E8;
+  border-radius: 32px; /* 24px tab radius + 8px padding, so the corners nest */
+  box-shadow: 0px 0px 20px 0px #00000014;
+}
+
+.menu-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.menu-tab:hover {
+  background: #FDE4E4;
+}
+
+.menu-tab.is-active {
+  background: #FBD2D3;
+}
+
+.menu-tab:focus-visible {
+  outline: 2px solid #6E142A;
+  outline-offset: 2px;
+}
+
+.menu-tab__img {
+  display: block;
+  flex-shrink: 0;
+  width: 72px;
+  height: 57px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.menu-tab__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.menu-tab__title {
+  font-family: 'Brodaers', sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 100%;
+  letter-spacing: 0;
+  color: #6E142A;
+  text-transform: uppercase;
+}
+
+.menu-tab__desc {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 150%;
+  color: #6E142A;
+}
+
+/* Cards of the other size: .menu-item sets display:flex, which would
+   otherwise beat the hidden attribute. */
+.menu-item[hidden],
+.menu__empty[hidden] {
+  display: none;
+}
+
+/* Shown when the selected tab has no products yet */
+.menu__empty {
+  width: var(--nav-width);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  text-align: center;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #6E142A;
+  border-radius: 20px;
+  box-shadow: 0px 0px 20px 0px #00000014;
+}
+
+@media (max-width: 768px) {
+  .menu-tabs {
+    margin-top: -8px; /* header's 24px down to 16px, matching the notice */
+    margin-bottom: 16px;
+  }
+
+  .menu-tab__title {
+    font-size: 16px;
+  }
+}
+
+/* Phones: text-only tabs, centered, without the picture or the price. */
+@media (max-width: 480px) {
+  .menu-tabs {
+    border-radius: 24px;
+  }
+
+  .menu-tab {
+    height: 72px;
+    justify-content: center;
+    padding: 12px 8px;
+    border-radius: 16px;
+    text-align: center;
+  }
+
+  .menu-tab__img,
+  .menu-tab__price {
+    display: none;
+  }
+
+  .menu-tab__text {
+    align-items: center;
+  }
+}
+
 /* ─── ITEMS LIST ──────────────────────────────────────── */
 .menu__list {
   display: flex;
@@ -448,6 +582,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 16px; /* keeps long descriptions off the tags */
   flex: 1;
 }
 
@@ -1152,11 +1287,6 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   white-space: nowrap;
 }
 
-/* On menu cards it sits in the tags row, so it's a little shorter there. */
-.menu-item__tags { align-items: center; }
-.menu-item .size-switch { cursor: default; }
-.menu-item .size-switch__face { min-height: 32px; padding: 6px 14px; }
-
 /* The description is pulled up under the name; not when the switch is between. */
 .size-switch + .product-hero__desc { margin-top: 0; }
 
@@ -1169,11 +1299,6 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
     min-height: 48px;
     padding: 4px 8px;
   }
-
-  .menu-item .size-switch { flex: 1 1 100%; }
-  .menu-item .size-switch__face { min-height: 48px; padding: 4px 8px; }
-  .menu-item .size-switch ~ .tag--wide { flex: 1 1 auto; }
-  .menu-item .size-switch ~ .tag { padding: 8px; }
 }
 
 /* ─── TABS ─────────────────────────────────────────────── */
@@ -1319,8 +1444,12 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   align-items: flex-start;
 }
 
+.related__grid .menu-item__media,
 .related__grid .menu-item__img {
   width: 100%;
+}
+
+.related__grid .menu-item__img {
   height: 200px;
 }
 
@@ -1337,7 +1466,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 }
 
 .related__grid .menu-item__side {
-  flex-direction: row-reverse;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   width: 100%;
@@ -1359,6 +1488,22 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .related__grid .menu-item__tags {
   column-gap: 8px;
   row-gap: 12px;
+}
+
+/* Desktop menu cards: day, last order, then servings. */
+@media (min-width: 769px) {
+  .menu__list .tag:nth-child(2) { order: 1; }
+}
+
+/* Tags fill the card's width: two on the first row, one on the second. */
+.related__grid .tag {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.related__grid .tag--wide {
+  order: 99;
+  flex-basis: 100%;
 }
 
 @media (max-width: 900px) {

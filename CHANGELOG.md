@@ -9,6 +9,22 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-12-28 — Yara (size tabs back on the menu, sharper mobile logo)
+- **The Full Table / The Minis tabs are back above the menu**, replacing the
+  size switch on every card, which was confusing. Cards show one size each.
+  The chosen tab is remembered for the visit, so going back from a mini's page
+  opens The Minis again. The switch stays on the product page.
+  (`index.html`, `js/products.js`, `js/product.js`, `css/style.css`)
+- "You will also drool over" cards on desktop: the photo and tags now fill the
+  card, and the price sits on the left, as in Figma. (`css/style.css`)
+- Mobile navbar logo is now an SVG. The old PNG was 42x38 px, so it looked
+  blurry on phones. (`assets/icons/layered-icon-light.svg`, all pages)
+- More space between long descriptions and the tags on menu cards.
+- Dashboard: updated the hint under a product's Size field.
+  (`backend/app/Filament/Resources/Products/Schemas/ProductForm.php`)
+- Cache-buster bumped to `?v=2026122803` on all pages. No migrations.
+- Deployed: automatic on merge
+
 ## 2026-12-28 — Mohammad Alakel (welcome for Yara; cursor hello)
 - `CLAUDE.md`: Yara's Claude greets her and walks her through her first edit
   when she has no changelog entries yet.

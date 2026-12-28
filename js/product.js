@@ -205,7 +205,9 @@ function showProduct(product, sizes, products) {
 
   renderProductHero(product, sizes);
   renderRelatedProducts(products, product);
-  showSizeCopy(isMiniProduct(product) ? 'mini' : 'full');
+  const size = isMiniProduct(product) ? 'mini' : 'full';
+  showSizeCopy(size);
+  rememberMenuSize(size); // "Menu" then opens on the same size's tab
   wireQtyButtons(hero);
   wireQtyButtons(grid);
 
@@ -226,7 +228,7 @@ function showProduct(product, sizes, products) {
 async function initProductPage() {
   const id = getProductIdFromUrl();
   const products = await getProducts();
-  const product = products.find(p => p.id === id) || menuProducts(products)[0];
+  const product = products.find(p => p.id === id) || products[0];
 
   const sizes = isMiniProduct(product)
     ? { full: findTrayOf(product, products), mini: product }

@@ -68,7 +68,7 @@ class ProductForm
                     ])
                     ->default('full')
                     ->required()
-                    ->helperText('Minis show on their tray\'s page, under the size switch.'),
+                    ->helperText('The menu tab it shows under. A mini also shows on its tray\'s page, under the size switch.'),
                 TextInput::make('price')
                     ->required()
                     ->numeric()
