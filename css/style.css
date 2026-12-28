@@ -2163,9 +2163,49 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   min-width: 0;
 }
 
-.form-date input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(19%) sepia(80%) saturate(1500%) hue-rotate(316deg);
+/* Our own calendar icon. The browser's is missing on phones and looks
+   different everywhere, so it's made invisible and stretched over the whole
+   field: a tap anywhere opens the calendar. */
+.form-date { position: relative; }
+
+.form-date input[type="date"] {
+  position: relative;
+  padding-right: 48px;
+  background: #FEFBF3 url("../assets/icons/calendar-icon.svg") no-repeat right 16px center / 20px;
   cursor: pointer;
+}
+
+.form-date input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.form-date input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+
+/* Desktop Firefox always draws its own icon, so ours would be a second one. */
+@supports (-moz-appearance: none) {
+  @media (hover: hover) {
+    .form-date input[type="date"] { padding-right: 20px; background-image: none; }
+  }
+}
+
+.checkout__time-note {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 150%;
+  color: #6E142A;
+}
+
+.custom-select__option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* ─── CUSTOM SELECT (replaces the native open-list, which

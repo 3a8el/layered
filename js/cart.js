@@ -104,10 +104,19 @@ function parseIsoDate(iso) {
    ("2026-11-05"), else null. Filled in by loadKitchenStatus(). */
 let kitchenAvailableFrom = null;
 
+/* Delivery times from the dashboard: the list offered every day (null =
+   not loaded, so checkout keeps the ones in its HTML), and the ones marked
+   full by day, e.g. { "2026-12-30": ["3-5 PM"] }. */
+let deliveryTimes = null;
+let fullDeliveryTimes = {};
+
 async function loadKitchenStatus() {
   try {
     const res = await fetch(`${API_BASE}/kitchen`);
-    kitchenAvailableFrom = (await res.json()).availableFrom;
+    const kitchen = await res.json();
+    kitchenAvailableFrom = kitchen.availableFrom;
+    deliveryTimes = kitchen.deliveryTimes || null;
+    fullDeliveryTimes = kitchen.fullTimes || {};
   } catch {
     // Treat the kitchen as open; the API still rejects a blocked date.
   }

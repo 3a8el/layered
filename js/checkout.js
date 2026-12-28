@@ -72,11 +72,66 @@ function formatDateForInput(date) {
   return `${y}-${m}-${d}`;
 }
 
+function isDayFull(iso) {
+  const full = fullDeliveryTimes[iso] || [];
+  return Boolean(deliveryTimes) && deliveryTimes.every(time => full.includes(time));
+}
+
+/* Set once the customer picks a day, so a day chosen for them can still
+   move when the full days load, but their own choice never does. */
+let dateChosen = false;
+
 function setMinDeliveryDate() {
   const input = document.getElementById('deliveryDate');
-  const iso = formatDateForInput(getMinDeliveryDate());
+  const date = new Date(getMinDeliveryDate());
+  for (let i = 0; i < 60 && isDayFull(formatDateForInput(date)); i++) date.setDate(date.getDate() + 1);
+
+  const iso = formatDateForInput(date);
   input.min = iso;
-  if (!input.value || input.value < iso) input.value = iso;
+  if (!dateChosen || !input.value || input.value < iso) input.value = iso;
+  renderDeliveryTimes();
+}
+
+/* The time the customer picked, remembered when a day doesn't have it, so
+   it comes back if they return to a day that does. */
+let wantedTime = '';
+
+/* Fills "Pick a time" for the chosen day. Full times stay in the list but
+   can't be picked, so people see the time exists on other days. */
+function renderDeliveryTimes() {
+  const select = document.getElementById('deliveryTime');
+  const note = document.getElementById('deliveryTimeNote');
+  const day = document.getElementById('deliveryDate').value;
+  if (!deliveryTimes) return;
+
+  const full = fullDeliveryTimes[day] || [];
+  const canKeep = deliveryTimes.includes(wantedTime) && !full.includes(wantedTime);
+
+  select.length = 1; // keeps the "Pick a time" placeholder
+  deliveryTimes.forEach(time => {
+    const option = new Option(full.includes(time) ? `${time} (full)` : time, time);
+    option.disabled = full.includes(time);
+    select.add(option);
+  });
+  select.refreshOptions();
+  select.value = canKeep ? wantedTime : '';
+
+  let message = '';
+  if (isDayFull(day)) message = "We're all booked that day. Please pick another date.";
+  else if (wantedTime && !canKeep) message = `${wantedTime} isn't available that day. Please pick another time.`;
+  note.textContent = message;
+  note.hidden = !message;
+}
+
+function wireDeliveryDate() {
+  document.getElementById('deliveryDate').addEventListener('change', () => {
+    dateChosen = true;
+    renderDeliveryTimes();
+  });
+  document.getElementById('deliveryTime').addEventListener('change', (e) => {
+    wantedTime = e.target.value;
+    document.getElementById('deliveryTimeNote').hidden = true;
+  });
 }
 
 
@@ -179,6 +234,8 @@ function wireCheckoutForm() {
     } catch (error) {
       showCheckoutError(firstApiError(error));
       submitBtn.disabled = false;
+      // A time may have filled up while this page was open.
+      loadKitchenStatus().then(setMinDeliveryDate);
     }
   });
 }
@@ -191,6 +248,7 @@ function initCheckoutPage() {
   }
 
   renderOrderSummary();
+  wireDeliveryDate();
   setMinDeliveryDate();
   loadKitchenStatus().then(setMinDeliveryDate);
   wireCheckoutForm();

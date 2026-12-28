@@ -11,6 +11,8 @@ class KitchenController extends Controller
     {
         return response()->json([
             'availableFrom' => Setting::kitchenAvailableFrom()?->toDateString(),
+            'deliveryTimes' => Setting::offeredDeliveryTimes(),
+            'fullTimes' => (object) Setting::fullDeliveryTimes(),
         ]);
     }
 }

@@ -188,6 +188,9 @@ CHANGELOG.md           Shared human-readable log of changes (see above)
   `ProductSeeder` is only the initial catalog.
 - **Kitchen availability**: `Setting::kitchenAvailableFrom()` is a site-wide
   "kitchen is full until…" date, exposed at `GET /api/kitchen`.
+- **Delivery times**: the list offered every day and the ones marked full on a
+  given day are settings too, edited from the Orders page in the dashboard and
+  exposed at `GET /api/kitchen`.
 - Settings are a simple key/value table (`App\Models\Setting`).
 - **Guest checkout:** customer sign-in is off on the storefront
   (`CUSTOMER_ACCOUNTS_ENABLED` in `js/auth.js`). `POST /api/orders` is public

@@ -44,20 +44,32 @@ function enhanceSelect(select) {
     wrapper.classList.add('is-open');
   }
 
-  Array.from(select.options).forEach(option => {
-    if (option.disabled) return; // the placeholder ("Neighborhood", "Pick a time") isn't a real choice
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'custom-select__option';
-    btn.dataset.value = option.value;
-    btn.textContent = option.textContent;
-    btn.addEventListener('click', () => {
-      select.value = option.value; // goes through the intercepted setter below, which syncs the display
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-      closePanel();
+  function renderOptions() {
+    panel.innerHTML = '';
+    Array.from(select.options).forEach(option => {
+      if (!option.value) return; // the placeholder ("Neighborhood", "Pick a time") isn't a real choice
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'custom-select__option';
+      btn.dataset.value = option.value;
+      btn.textContent = option.textContent;
+      btn.disabled = option.disabled; // e.g. a delivery time that's full
+      btn.addEventListener('click', () => {
+        select.value = option.value; // goes through the intercepted setter below, which syncs the display
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        closePanel();
+      });
+      panel.appendChild(btn);
     });
-    panel.appendChild(btn);
-  });
+  }
+
+  renderOptions();
+
+  // For code that changes the <option>s after the page has loaded.
+  select.refreshOptions = () => {
+    renderOptions();
+    syncDisplay();
+  };
 
   trigger.addEventListener('click', (e) => {
     e.stopPropagation();

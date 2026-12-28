@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\User;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
@@ -44,6 +45,7 @@ class OrderForm
                     ->required(),
                 TextInput::make('delivery_time_slot')
                     ->label('Delivery time slot')
+                    ->datalist(fn (): array => Setting::offeredDeliveryTimes())
                     ->required(),
                 TextInput::make('delivery_neighborhood')
                     ->label('Neighborhood')

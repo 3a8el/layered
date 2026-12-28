@@ -64,6 +64,14 @@ class OrderController extends Controller
             ]);
         }
 
+        $deliveryDate = Carbon::parse($data['delivery_date'])->toDateString();
+        $fullTimes = Setting::fullDeliveryTimes()[$deliveryDate] ?? [];
+        if (! in_array($data['delivery_time_slot'], array_diff(Setting::offeredDeliveryTimes(), $fullTimes), true)) {
+            throw ValidationException::withMessages([
+                'delivery_time_slot' => ["{$data['delivery_time_slot']} isn't available on that day. Please pick another time."],
+            ]);
+        }
+
         $subtotal = collect($data['items'])->sum(fn ($item) => $products[$item['slug']]->price * $item['quantity']);
         $minisOnlyCount = $products->every(fn (Product $product) => $product->size === 'mini')
             ? (int) collect($data['items'])->sum('quantity')

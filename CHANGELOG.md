@@ -9,6 +9,27 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-12-28 — Yara (delivery times in the dashboard, checkout calendar icon)
+- **Dashboard, Orders page: two new buttons.** "Mark a time full" closes times
+  on one day (and shows how many orders each already has). "Delivery times"
+  edits the list offered every day: rename, add, reorder or switch off.
+  (`backend/app/Filament/Resources/Orders/Pages/ListOrders.php`,
+  `backend/app/Models/Setting.php`)
+- Checkout shows full times greyed out as "(full)", and skips a day whose times
+  are all full. `POST /api/orders` rejects a time that's full or off, so a page
+  left open can't order it. (`js/checkout.js`, `js/cart.js`,
+  `js/custom-select.js`, `OrderController.php`)
+- `GET /api/kitchen` has two new fields: `deliveryTimes` and `fullTimes`.
+  Everything is saved in the existing `settings` table. **No migration, no new
+  `.env` keys.** Until someone edits the times, the same four are offered.
+- Checkout's date field has a calendar icon on desktop and phone, and tapping
+  anywhere in the field opens the calendar. (`css/style.css`)
+- A mini's page is titled "Mini Halawa" instead of the tray's name.
+  (`js/product.js`)
+- New tests: `backend/tests/Feature/DeliveryTimesTest.php`.
+- Cache-buster bumped to `?v=2026122805` on all pages.
+- Deployed: automatic on merge
+
 ## 2026-12-28 — Yara (Our Story and FAQs rebuilt to match Figma)
 - **Our Story:** polaroids, tilts, type sizes, colours, spacing, the delivery
   ribbon and "The Way We Do It!" now follow Figma on desktop and phone. Both

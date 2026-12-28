@@ -12,10 +12,9 @@ function getProductIdFromUrl() {
 }
 
 function renderProductHero(product, sizes) {
-  // Both sizes share one page under the flavor's name.
-  const flavorName = (sizes.full || product).name;
-  document.title = `Layered — ${flavorName}`;
-  document.getElementById('breadcrumbCurrent').textContent = flavorName;
+  // Each size goes by its own name ("Mini Halawa"), same as its menu card.
+  document.title = `Layered — ${product.name}`;
+  document.getElementById('breadcrumbCurrent').textContent = product.name;
 
   const days = product.daysInAdvance;
   const hero = document.getElementById('productHero');
@@ -44,7 +43,7 @@ function renderProductHero(product, sizes) {
       ` : ''}
     </div>
     <div class="product-hero__info">
-      <h1 class="product-hero__name">${flavorName}</h1>
+      <h1 class="product-hero__name">${product.name}</h1>
       ${hasSwitch ? createSizeSwitch(product, sizes) : ''}
       <p class="product-hero__desc">${product.description}</p>
       <p class="product-hero__allergens">* Allergens: ${product.allergens}.</p>
