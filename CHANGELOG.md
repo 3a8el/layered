@@ -9,6 +9,24 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-12-28 — Yara (Our Story and FAQs rebuilt to match Figma)
+- **Our Story:** polaroids, tilts, type sizes, colours, spacing, the delivery
+  ribbon and "The Way We Do It!" now follow Figma on desktop and phone. Both
+  use the 3D Mama and Lala; the line drawings in the phone design are old.
+  Two of Lala's sentences updated to the Figma copy. (`our-story.html`, `css/style.css`)
+- **FAQs:** every paper, tape, pin and text sits at its Figma position and
+  angle. Phones follow the phone design, tablets show two notes a row.
+  "Where do you deliver?" now comes before "Can I change or cancel?".
+  The payment answer stays InstaPay + 50% deposit; the Cash on Delivery text
+  in Figma is out of date. (`faqs.html`, `css/style.css`)
+- **Animations are untouched** (`js/our-story.js` not edited): ribbon, badge
+  flicker, rotating "Sprinkles of love", hearts, button press.
+- Phone footer on all pages: centered, smaller moving logo, as in Figma.
+- New sharp images exported from Figma: `assets/images/story-*.webp` and
+  `faq-*.webp`. The old PNGs are no longer used by these two pages.
+- Cache-buster bumped to `?v=2026122804` on all pages. No backend changes.
+- Deployed: automatic on merge
+
 ## 2026-12-28 — Yara (size tabs back on the menu, sharper mobile logo)
 - **The Full Table / The Minis tabs are back above the menu**, replacing the
   size switch on every card, which was confusing. Cards show one size each.

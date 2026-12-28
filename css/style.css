@@ -969,15 +969,16 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
     flex-direction: column;
   }
 
-  .footer__col--center,
-  .footer__col--right {
-    align-items: flex-start;
-    text-align: left;
-  }
+  .footer__title { font-size: 20px; }
+
+  .footer__marquee-set { gap: 20px; padding-right: 20px; }
+  .footer__marquee-logo { width: 200px; }
 
   .footer__bottom {
     flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
   }
 }
 
@@ -3052,140 +3053,99 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
 /* ═══════════════════════════════════════════════════════
    OUR STORY PAGE
+   Desktop sizes are measured on the 1360px-wide Figma frame. Each block is
+   a size container, so --u is "one Figma pixel" at the current width.
 ═══════════════════════════════════════════════════════ */
 .story-hero {
-  display: flex;
-  align-items: center;
-  gap: 70px;
+  position: relative;
+  container-type: inline-size;
   width: var(--nav-width);
   max-width: 1400px;
   margin: 48px auto 0;
 }
 
-/* ─── PHOTO COLLAGE ────────────────────────────────────── */
+.story-hero > * { --u: calc(100cqw / 1360); }
+
+/* ─── POLAROIDS (tilt, tape and pin are part of the image) ── */
 .story-hero__photos {
   position: relative;
-  flex-shrink: 0;
-  width: 580px;
-  height: 580px;
+  height: calc(574 * var(--u));
 }
 
-.story-hero__card {
+.story-hero__polaroid,
+.story-hero__rose {
   position: absolute;
-}
-
-.story-hero__card--back {
-  top: 0;
-  left: 0;
-  width: 414px;
-  transform: rotate(-5deg);
-  z-index: 1;
-}
-
-.story-hero__card--front {
-  top: 150px;
-  left: 240px;
-  width: 324px;
-  aspect-ratio: 224 / 270;
-  transform: rotate(5deg);
-  z-index: 2;
-}
-
-.story-hero__frame {
-  display: block;
-  width: 100%;
   height: auto;
+  max-width: none;
 }
 
-.story-hero__card--back .story-hero__photo {
-  position: absolute;
-  top: 23px;
-  left: 23px;
-  right: 23px;
-  width: calc(100% - 46px);
-  height: auto;
-  border-radius: 2px;
+.story-hero__polaroid--table {
+  left: calc(-15 * var(--u));
+  top: calc(-4 * var(--u));
+  width: calc(482 * var(--u));
 }
 
-.story-hero__card--front .story-hero__photo {
-  position: absolute;
-  top: 26px;
-  left: 28px;
-  right: 16px;
-  bottom: 16px;
-  width: calc(100% - 60px);
-  height: auto;
-  object-fit: cover;
-  border-radius: 20px;
-}
-
-.story-hero__patch {
-  position: absolute;
-  top: -18px;
-  left: 30px;
-  width: 140px;
-  transform: rotate(-4deg);
-  z-index: 3;
-}
-
-.story-hero__pin {
-  position: absolute;
-  top: -16px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 32px;
-  z-index: 3;
+.story-hero__polaroid--mixing {
+  left: calc(343 * var(--u));
+  top: calc(90 * var(--u));
+  width: calc(346 * var(--u));
 }
 
 .story-hero__rose {
-  position: absolute;
-  bottom: 46px;
-  left: 400px;
-  width: 74px;
-  z-index: 3;
+  left: calc(604 * var(--u));
+  top: calc(396 * var(--u));
+  width: calc(85 * var(--u));
+  z-index: 2;
 }
 
 /* ─── CONTENT CARD ─────────────────────────────────────── */
 .story-hero__content {
-  flex: 1;
+  position: absolute;
+  left: calc(1002 * var(--u));
+  top: calc(274 * var(--u));
+  width: calc(664 * var(--u));
+  min-height: calc(424 * var(--u));
   background: #FEF7E8;
-  border-radius: 24px;
-  padding: 40px;
-  margin-right: 32px;
-  transform: rotate(8deg);
+  border-radius: 30px;
+  padding: calc(32 * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transform: translate(-50%, -50%) rotate(8deg);
   box-shadow: 0px 0px 20px 0px #0000001A;
 }
 
 .story-hero__title {
   font-family: 'Brodaers', sans-serif;
   font-weight: 400;
-  font-size: 28px;
-  color: #6E142A;
+  font-size: calc(32 * var(--u));
+  line-height: 1.2;
+  color: #5C1123;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 
 .story-hero__script {
   font-family: 'Sansilk', cursive;
   font-weight: 400;
-  font-size: 42px;
+  font-size: calc(56 * var(--u));
+  line-height: 1.15;
   color: var(--color-bar);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .story-hero__text {
   font-family: 'Montserrat', sans-serif;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 170%;
-  color: #6E142A;
+  font-weight: 500;
+  font-size: clamp(13px, calc(16 * var(--u)), 16px);
+  line-height: 150%;
+  color: #5C1123;
   margin-bottom: 28px;
 }
 
 .story-hero__actions {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
 }
 
 .story-hero__btn {
@@ -3194,65 +3154,59 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   text-decoration: none;
 }
 
-.story-hero__btn--menu .product-tabs__btn-face {
-  background: #FFFFFF;
-}
+.story-hero__btn .product-tabs__btn-face { padding: 12px 16px; letter-spacing: 0; }
 
 .story-hero__btn--contact .product-tabs__btn-face {
   background: #FCECC5;
+  border-color: #5C1123;
+  color: #5C1123;
+}
+
+.story-hero__btn--contact .product-tabs__btn-base {
+  background: #FDEDED;
+  border-color: #5C1123;
 }
 
 /* ─── STORY HERO RESPONSIVE ────────────────────────────── */
+/* Stacked: the collage follows the 343px-wide phone frame. */
 @media (max-width: 1024px) {
-  .story-hero {
-    flex-direction: column;
-    gap: 40px;
-  }
+  .story-hero { max-width: 560px; margin-top: 32px; }
 
-  .story-hero__photos {
-    width: 100%;
-    max-width: 500px;
-  }
+  .story-hero > * { --u: calc(100cqw / 343); }
+
+  .story-hero__photos { height: calc(283 * var(--u)); }
+
+  .story-hero__polaroid--table { left: calc(-7 * var(--u)); top: calc(-2 * var(--u)); width: calc(242 * var(--u)); }
+  .story-hero__polaroid--mixing { left: calc(174 * var(--u)); top: calc(60 * var(--u)); width: calc(174 * var(--u)); }
+  .story-hero__rose { display: none; }
 
   .story-hero__content {
+    position: static;
     width: 100%;
-    margin-right: 0;
+    min-height: 0;
+    margin-top: 40px;
+    padding: 28px 20px;
+    border-radius: 25px;
+    text-align: center;
     transform: none;
   }
+
+  .story-hero__title { font-size: min(24px, calc(24 * var(--u))); }
+  .story-hero__script { font-size: min(42px, calc(42 * var(--u))); }
+  .story-hero__text { font-size: 16px; margin-bottom: 29px; }
+  .story-hero__actions { justify-content: center; }
 }
 
 @media (max-width: 600px) {
-  .story-hero__photos {
-    height: 460px;
-  }
-
-  /* Sized to fit within the narrowest supported phone's photo-collage
-     container (~324px at a 360px viewport, given the page's 90% --nav-width
-     gutter) -- the previous values (back:320px, front left:160/width:230)
-     assumed a wider container than mobile actually has, so the front card
-     bled off the right edge of the viewport by 40-50px. */
-  .story-hero__card--back { width: 280px; }
-  .story-hero__card--front { top: 110px; left: 90px; width: 190px; }
-  .story-hero__rose { left: 230px; bottom: 30px; width: 56px; }
-  .story-hero__patch { width: 100px; left: 12px; }
-
-  .story-hero__title { font-size: 22px; }
-  .story-hero__script { font-size: 32px; }
-
   .story-hero__actions {
     flex-direction: column;
     align-items: stretch;
-    gap: 20px;
+    gap: 25px;
   }
 
-  .story-hero__btn { width: 100%; }
-
-  .story-hero__btn .product-tabs__btn-face {
-    display: block;
-    width: 100%;
-    text-align: center;
-  }
+  .story-hero__btn { width: 100%; text-align: center; }
 }
+
 
 /* ═══════════════════════════════════════════════════════
    STORY SECTIONS (Mama / Lala)
@@ -3260,62 +3214,35 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .story-section {
   display: flex;
   align-items: stretch;
-  gap: 40px;
+  gap: 33px;
   width: var(--nav-width);
   max-width: 1400px;
   margin: 104px auto 0;
 }
 
-.story-section--lala {
-  flex-direction: row-reverse;
-}
+.story-section--lala { flex-direction: row-reverse; }
 
 /* ─── PHOTO ────────────────────────────────────────────── */
+/* The box is the polaroid itself; the image is a little bigger because
+   it carries the polaroid's soft shadow. */
 .story-section__photo {
   position: relative;
-  flex-shrink: 0;
-  width: 460px;
-  transform: rotate(-3deg);
+  flex: 0 0 39.1%;
+  aspect-ratio: 532 / 629;
 }
 
 .story-section--lala .story-section__photo {
-  transform: rotate(3deg);
-}
-
-.story-section__frame {
-  display: block;
-  width: 100%;
-  height: auto;
+  flex-basis: 38.5%;
+  aspect-ratio: 524 / 623;
 }
 
 .story-section__img {
   position: absolute;
-  top: 32px;
-  left: 32px;
-  right: 32px;
-  width: calc(100% - 64px);
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  object-position: center top;
-  border-radius: 25px;
-}
-
-/* Lala's replacement photo is a tall portrait shot -- keep it tall
-   instead of the square crop used for Mama's, by filling the frame's
-   full available height (top to bottom) rather than a fixed ratio,
-   so it can never run taller than the frame itself allows. */
-.story-section--lala .story-section__img {
-  aspect-ratio: auto;
-  height: calc(100% - 64px);
-}
-
-.story-section__pin {
-  position: absolute;
-  top: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 40px;
-  z-index: 2;
+  left: -3.2%;
+  top: -2.2%;
+  width: 106.7%;
+  max-width: none;
+  height: auto;
 }
 
 /* ─── CONTENT ──────────────────────────────────────────── */
@@ -3326,24 +3253,24 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   justify-content: center;
   align-items: center;
   text-align: center;
-  border-radius: 24px;
-  padding: 48px;
-  gap: 20px;
+  border-radius: 30px;
+  padding: 40px clamp(28px, 4vw, 56px);
+  gap: 12px;
 }
 
-.story-section__content--mama { background: #FCECC5; }
-.story-section__content--lala { background: #F6C9CB; }
+.story-section__content--mama { background: #FBE8BA; }
+.story-section__content--lala { background: #FAC9CA; }
 
 .story-section__title {
   font-family: 'Sansilk', cursive;
   font-weight: 400;
-  font-size: 36px;
+  font-size: 56px;
+  line-height: 1.1;
   color: var(--color-bar);
+  margin-bottom: 12px;
 }
 
-.story-section__content--lala .story-section__title {
-  color: #FEF7E8;
-}
+.story-section__content--lala .story-section__title { color: #FEFBF3; }
 
 .story-section__text {
   font-family: 'Montserrat', sans-serif;
@@ -3351,34 +3278,41 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   font-size: 20px;
   line-height: 150%;
   color: #5C1123;
-  max-width: 560px;
+  max-width: 669px;
+  text-wrap: pretty;
 }
 
 /* ─── STORY SECTION RESPONSIVE ─────────────────────────── */
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
+  .story-section__title { font-size: 48px; }
+  .story-section__text { font-size: 18px; }
+}
+
+@media (max-width: 900px) {
   .story-section,
   .story-section--lala {
     flex-direction: column;
+    max-width: 560px;
+    margin-top: 36px;
   }
 
-  .story-section__photo {
+  .story-section__photo,
+  .story-section--lala .story-section__photo {
+    flex: none;
     width: 100%;
-    max-width: 380px;
+    max-width: 420px;
     margin: 0 auto;
   }
-}
 
-@media (max-width: 600px) {
-  .story-section__content { padding: 32px 24px; }
-  .story-section__title { font-size: 28px; }
+  .story-section__content {
+    border-radius: 25px;
+    padding: 48px 16px;
+  }
+
+  .story-section__title { font-size: min(48px, 12.8vw); margin-bottom: 0; }
   .story-section__text { font-size: 16px; }
 }
 
-/* ─── SECTION-TO-SECTION SPACING (mobile) ──────────────── */
-@media (max-width: 768px) {
-  .story-hero { gap: 32px; }
-  .story-section { margin-top: 32px; gap: 32px; }
-}
 
 /* ═══════════════════════════════════════════════════════
    DELIVERY RIBBON — infinite diagonal marquee
@@ -3386,9 +3320,10 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .story-ribbon {
   position: relative;
   width: 100%;
-  height: 340px;
+  /* tall enough for the tilted band at any screen width */
+  height: calc(13.6vw + 126px);
   overflow: hidden;
-  margin: 70px 0;
+  margin: 128px 0;
 }
 
 .story-ribbon__band {
@@ -3398,8 +3333,8 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   width: 120%;
   overflow: hidden;
   background: #FCF0D1;
-  padding: 28px 0;
-  transform: translateY(-50%) rotate(-8deg);
+  padding: 22px 0;
+  transform: translateY(-50%) rotate(-7.7deg);
 }
 
 .story-ribbon__track {
@@ -3411,8 +3346,8 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .story-ribbon__set {
   display: flex;
   align-items: center;
-  gap: 40px;
-  padding-right: 40px;
+  gap: 24px;
+  padding-right: 24px;
   flex-shrink: 0;
 }
 
@@ -3422,14 +3357,14 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   font-size: 46px;
   color: #5C1123;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
 .story-ribbon__icon {
-  width: 46px;
-  height: 46px;
+  width: 75px;
+  height: auto;
   flex-shrink: 0;
+  transform: rotate(7.7deg); /* the drawing is already tilted with the band */
 }
 
 @keyframes story-ribbon-scroll {
@@ -3442,9 +3377,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 }
 
 @media (max-width: 768px) {
-  .story-ribbon { height: 180px; }
   .story-ribbon__text { font-size: 28px; }
-  .story-ribbon__icon { width: 28px; height: 28px; }
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -3453,37 +3386,37 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .story-values {
   width: var(--nav-width);
   max-width: 1400px;
-  margin: 70px auto 0;
+  margin: 0 auto;
   text-align: center;
 }
 
 .story-values__title {
   position: relative;
-  z-index: 2;
+  z-index: 0; /* tucked behind the card, as in the design */
   font-family: 'Brodaers', sans-serif;
   font-weight: 400;
-  font-size: 48px;
-  color: #6E142A;
+  font-size: 70px;
+  color: #5C1123;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  margin-bottom: -24px;
+  line-height: 86px;
+  margin-bottom: -20px;
 }
 
 .story-values__card {
   position: relative;
   z-index: 1;
-  max-width: 600px;
+  max-width: 664px;
   margin: 0 auto;
-  background: #F7C6CB;
-  border-radius: 40px;
-  padding: 70px 48px 60px;
+  background: #FAC9CA;
+  border-radius: 30px;
+  padding: 82px 48px 88px;
 }
 
 .story-values__inner-border {
   position: absolute;
-  inset: 18px;
-  border: 1.5px solid #F48486;
-  border-radius: 26px;
+  inset: 16px;
+  border: 1px solid #F48486;
+  border-radius: 30px;
   pointer-events: none;
 }
 
@@ -3491,36 +3424,35 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   position: relative;
   font-family: 'Brodaers', sans-serif;
   font-weight: 400;
-  font-size: 20px;
-  line-height: 1.4;
-  color: #F2939C;
+  font-size: 28px;
+  line-height: 1.22;
+  color: #F48486;
   text-transform: uppercase;
-  letter-spacing: 0.01em;
-  max-width: 460px;
-  margin: 0 auto 60px;
+  max-width: 519px;
+  margin: 0 auto 88px;
 }
 
 .story-values__list {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 46px;
+  gap: 64px;
 }
 
 .story-values__item {
   font-family: 'Brodaers', sans-serif;
   font-weight: 400;
-  font-size: 34px;
-  color: #FEF7E8;
+  font-size: 46px;
+  color: #FEFBF3;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  line-height: 56px;
 }
 
 .story-values__premium-badge {
   position: absolute;
-  bottom: 40px;
-  left: -60px;
-  width: 170px;
+  bottom: 59px;
+  left: -132px;
+  width: 207px;
   aspect-ratio: 230 / 231;
   z-index: 3;
 }
@@ -3528,7 +3460,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .story-values__premium-badge-inner {
   position: absolute;
   inset: 0;
-  transform: rotate(-6deg);
+  transform: rotate(-15deg);
 }
 
 /* Same two nearly-identical star frames as the hero badge, hard-swapped
@@ -3557,7 +3489,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 }
 
 .story-values__premium-badge-icon {
-  width: 14px;
+  width: 17px;
   height: auto;
   transform: rotate(4deg);
 }
@@ -3565,7 +3497,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 .story-values__premium-badge-text {
   font-family: 'Brodaers', sans-serif;
   font-weight: 400;
-  font-size: 14px;
+  font-size: 17px;
   color: #5C1123;
   text-transform: uppercase;
   line-height: 1.2;
@@ -3574,10 +3506,10 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
 .story-values__sprinkles {
   position: absolute;
-  top: 18%;
-  right: -95px;
-  width: 190px;
-  height: 190px;
+  top: 176px;
+  right: -94px;
+  width: 135px;
+  height: 135px;
   z-index: 3;
 }
 
@@ -3599,7 +3531,7 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 48px;
+  width: 34px;
   transform: translate(-50%, -50%);
 }
 
@@ -3609,277 +3541,211 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 }
 
 /* ─── RESPONSIVE ───────────────────────────────────────── */
+@media (max-width: 1024px) {
+  /* keep both badges on screen beside the card */
+  .story-values__premium-badge { width: 160px; left: -64px; bottom: 24px; }
+  .story-values__premium-badge-icon { width: 13px; }
+  .story-values__premium-badge-text { font-size: 13px; }
+  .story-values__sprinkles { right: -56px; }
+}
+
 @media (max-width: 768px) {
-  .story-values__title { font-size: 32px; margin-bottom: -16px; }
+  .story-values__title {
+    margin: 0 auto -18px;
+    font-size: 46px;
+    line-height: 56px;
+  }
+
+  .story-values__title-line { display: block; }
 
   .story-values__card {
-    max-width: 92%;
-    padding: 56px 24px 44px;
-    border-radius: 28px;
+    max-width: 420px;
+    padding: 60px 32px;
+    border-radius: 25px;
   }
 
-  .story-values__inner-border { inset: 12px; border-radius: 18px; }
+  .story-values__inner-border { inset: 12px; border-radius: 25px; }
+  .story-values__intro { font-size: 24px; max-width: 262px; margin-bottom: 40px; }
+  .story-values__list { gap: 40px; }
+  .story-values__item { font-size: 32px; line-height: 39px; }
 
-  .story-values__intro { font-size: 15px; margin-bottom: 40px; }
-  .story-values__list { gap: 30px; }
-  .story-values__item { font-size: 22px; }
+  /* The phone design has no badges; they stay on for their animation,
+     small and on the card's corners so they never cover the words. */
+  .story-values__premium-badge { width: 92px; left: -12px; bottom: -34px; }
+  .story-values__premium-badge-icon { width: 8px; }
+  .story-values__premium-badge-text { font-size: 8px; }
+  .story-values__sprinkles { width: 68px; height: 68px; right: -8px; top: -36px; }
+  .story-values__sprinkle-icon { width: 17px; }
 
-  .story-values__premium-badge {
-    width: 100px;
-    left: -20px;
-    top: -54px;
-    bottom: auto;
-    z-index: 1; /* .story-values__title is z-index:2, stays on top */
-  }
-  .story-values__premium-badge-icon { width: auto; height: 22px; }
-  .story-values__premium-badge-text { font-size: 11px; }
-
-  .story-values__sprinkles { width: 90px; height: 90px; right: -20px; top: 10%; }
-  .story-values__sprinkle-icon { width: 22px; }
-
-  .story-values + .footer--product { margin-top: 32px; }
+  .story-values + .footer--product { margin-top: 60px; }
 }
+
+@media (max-width: 350px) {
+  .story-values__title { font-size: 40px; }
+  .story-values__card { padding-left: 20px; padding-right: 20px; }
+  .story-values__item { font-size: 28px; }
+}
+
 
 /* ═══════════════════════════════════════════════════════
    FAQs PAGE
+   Each note is a size container with --w, its width in Figma, so --u is
+   "one Figma pixel" and paper, tape, pin and text all scale together.
 ═══════════════════════════════════════════════════════ */
 .faq {
   width: var(--nav-width);
   max-width: 1400px;
-  margin: 48px auto 0;
-  padding-bottom: 40px;
-}
-
-.faq__header {
-  margin-bottom: 40px;
+  margin: 32px auto 0;
 }
 
 .faq__title {
   font-family: 'Brodaers', sans-serif;
   font-weight: 400;
-  font-size: 40px;
-  color: #6E142A;
+  font-size: 46px;
+  line-height: 56px;
+  color: #5C1123;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .faq__subtitle {
   font-family: 'Montserrat', sans-serif;
-  font-weight: 400;
-  font-size: 16px;
-  color: #6E142A;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 150%;
+  color: #5C1123;
 }
 
-/* ─── COLLAGE ──────────────────────────────────────────── */
+/* ─── NOTES ────────────────────────────────────────────── */
 .faq__collage {
   position: relative;
-  min-height: 1420px;
+  aspect-ratio: 1360 / 1386;
 }
 
 .faq__card {
   position: absolute;
+  container-type: inline-size;
 }
 
-.faq__card-bg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+.faq__card > * { --u: calc(100cqw / var(--w)); }
 
-.faq__card-content {
+.faq__card-paper,
+.faq__card-tape,
+.faq__card-pin {
   position: absolute;
-  inset: 20% 10% 8%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  height: auto;
+  max-width: none;
 }
+
+.faq__card-content { position: absolute; }
 
 .faq__card-question {
   font-family: 'Brodaers', sans-serif;
   font-weight: 400;
-  font-size: 19px;
-  color: #FEF7E8;
+  font-size: calc(24 * var(--u));
+  line-height: 1.22;
+  color: #FEFBF3;
   text-transform: uppercase;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
-  margin-bottom: 12px;
+  margin-bottom: calc(12 * var(--u));
 }
-
-.faq__card-question--dark { color: #6E142A; }
 
 .faq__card-answer {
   font-family: 'Montserrat', sans-serif;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 160%;
-  color: #FEF7E8;
+  font-weight: 500;
+  font-size: calc(16 * var(--u));
+  line-height: 150%;
+  color: #FEFBF3;
 }
 
-.faq__card-answer--dark { color: #6E142A; }
+.faq__card-question--dark,
+.faq__card-answer--dark { color: #5C1123; }
 
-/* ─── CARD 1: How do I place an order? (maroon) ────────── */
-.faq__card--1 {
-  top: 0;
-  left: 4%;
-  width: 320px;
-  aspect-ratio: 365 / 461;
-  transform: rotate(6deg);
-  z-index: 1;
-}
+/* 1 how to order · 2 same-day · 3 change or cancel · 4 where · 5 payment */
+.faq__card--1 { --w: 371; left: 8.82%; top: 4.11%; width: 27.28%; aspect-ratio: 371 / 459; }
+.faq__card--1 .faq__card-paper { left: calc(-22 * var(--u)); top: calc(-11.4 * var(--u)); width: calc(411 * var(--u)); }
+.faq__card--1 .faq__card-tape { left: calc(191 * var(--u)); top: calc(-21.8 * var(--u)); width: calc(196.5 * var(--u)); }
+.faq__card--1 .faq__card-content { left: calc(185.5 * var(--u)); top: calc(232.5 * var(--u)); width: calc(269 * var(--u)); transform: translate(-50%, -50%) rotate(-6.6deg); }
 
-.faq__card--1 .faq__card-tape {
-  position: absolute;
-  top: -22px;
-  right: -30px;
-  width: 150px;
-  transform: rotate(28deg);
-  z-index: 2;
-}
+.faq__card--2 { --w: 456; left: 55.81%; top: 1.80%; width: 33.53%; aspect-ratio: 456 / 344; }
+.faq__card--2 .faq__card-paper { left: calc(-16 * var(--u)); top: calc(-12 * var(--u)); width: calc(488 * var(--u)); }
+.faq__card--2 .faq__card-pin { left: calc(215 * var(--u)); top: calc(10 * var(--u)); width: calc(40 * var(--u)); }
+.faq__card--2 .faq__card-content { left: calc(233.5 * var(--u)); top: calc(186.5 * var(--u)); width: calc(341 * var(--u)); transform: translate(-50%, -50%) rotate(0deg); }
 
-/* ─── CARD 2: Same-day delivery? (cream, holes on left) ── */
-.faq__card--2 {
-  top: 0;
-  left: 56%;
-  width: 400px;
-  aspect-ratio: 489 / 377;
-  transform: rotate(-1.5deg);
-  z-index: 1;
-}
+.faq__card--3 { --w: 526; left: 5.22%; top: 40.12%; width: 38.68%; aspect-ratio: 526 / 445; }
+.faq__card--3 .faq__card-paper { left: calc(-14 * var(--u)); top: calc(0 * var(--u)); width: calc(543 * var(--u)); }
+.faq__card--3 .faq__card-tape { left: calc(-22 * var(--u)); top: calc(46 * var(--u)); width: calc(140 * var(--u)); }
+.faq__card--3 .faq__card-content { left: calc(271.5 * var(--u)); top: calc(232 * var(--u)); width: calc(341 * var(--u)); transform: translate(-50%, -50%) rotate(-14.1deg); }
 
-.faq__card--2 .faq__card-content {
-  inset: 26% 10% 8% 16%;
-}
+.faq__card--4 { --w: 516; left: 58.38%; top: 31.24%; width: 37.94%; aspect-ratio: 516 / 473; }
+.faq__card--4 .faq__card-paper { left: calc(0 * var(--u)); top: calc(0 * var(--u)); width: calc(528 * var(--u)); }
+.faq__card--4 .faq__card-content { left: calc(229 * var(--u)); top: calc(242.5 * var(--u)); width: calc(269 * var(--u)); transform: translate(-50%, -50%) rotate(5.1deg); }
 
-.faq__card--2 .faq__card-pin {
-  position: absolute;
-  top: -20px;
-  left: 40px;
-  width: 34px;
-  z-index: 2;
-}
+.faq__card--5 { --w: 377; left: 39.56%; top: 66.81%; width: 27.72%; aspect-ratio: 377 / 460; }
+.faq__card--5 .faq__card-paper { left: calc(-21.6 * var(--u)); top: calc(-12.7 * var(--u)); width: calc(415.6 * var(--u)); }
+.faq__card--5 .faq__card-pin { left: calc(196 * var(--u)); top: calc(37 * var(--u)); width: calc(59.6 * var(--u)); }
+.faq__card--5 .faq__card-content { left: calc(187.5 * var(--u)); top: calc(235 * var(--u)); width: calc(269 * var(--u)); transform: translate(-50%, -50%) rotate(7.5deg); }
 
-/* ─── CARD 3: Change/cancel order? (cream, flipped, holes on right) ── */
-.faq__card--3 {
-  top: 620px;
-  left: 1%;
-  width: 460px;
-  aspect-ratio: 489 / 377;
-  transform: rotate(-5deg);
-  z-index: 1;
-}
-
-.faq__card--3 .faq__card-bg--flipped {
-  transform: scaleX(-1);
-}
-
-.faq__card--3 .faq__card-content {
-  inset: 14% 16% 8% 10%;
-}
-
-.faq__card--3 .faq__card-sparkle-tape {
-  position: absolute;
-  top: -34px;
-  left: -20px;
-  width: 90px;
-  transform: rotate(-18deg);
-  z-index: 2;
-}
-
-/* ─── CARD 4: Where do you deliver? (two-layer) ─────────── */
-.faq__card--4 {
-  top: 460px;
-  left: 60%;
-  width: 400px;
-  aspect-ratio: 411 / 352;
-  z-index: 1;
-}
-
-.faq__card--4 .faq__card-bg--back {
-  position: absolute;
-  inset: 0;
-  transform: rotate(9deg) translate(16px, 6px);
-  z-index: 1;
-}
-
-.faq__card--4 .faq__card-bg--front {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-3deg);
-  z-index: 2;
-}
-
-.faq__card--4 .faq__card-clip {
-  position: absolute;
-  top: -34px;
-  right: 70px;
-  width: 42px;
-  z-index: 3;
-  transform: rotate(6deg);
-}
-
-.faq__card--4 .faq__card-content--front {
-  position: absolute;
-  inset: 34% 12% 10%;
-  justify-content: flex-start;
-  transform: rotate(-3deg);
-  z-index: 3;
-}
-
-/* ─── CARD 5: Payment methods? (pink) ───────────────────── */
-.faq__card--5 {
-  top: 940px;
-  left: 34%;
-  width: 320px;
-  aspect-ratio: 365 / 461;
-  transform: rotate(4deg);
-  z-index: 1;
-}
-
-.faq__card--5 .faq__card-content {
-  justify-content: flex-start;
-}
-
-.faq__card--5 .faq__card-pin {
-  position: absolute;
-  top: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 40px;
-  z-index: 2;
-}
+/* ─── NOTES → FOOTER SPACING ───────────────────────────── */
+.faq + .footer--product { margin-top: 104px; }
 
 /* ─── FAQ RESPONSIVE ───────────────────────────────────── */
-@media (max-width: 1100px) {
-  .faq__collage { min-height: 0; }
-
-  .faq__card,
-  .faq__card--1, .faq__card--2, .faq__card--3, .faq__card--4, .faq__card--5 {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 90%;
-    max-width: 420px;
-    margin: 0 auto 60px;
-    transform: rotate(2deg);
+/* Tablets show two notes a row, phones one. Sizes follow the phone frame,
+   where every note is 335px wide. */
+@media (max-width: 1279px) {
+  .faq__collage {
+    aspect-ratio: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 72px 56px;
+    margin-top: 40px;
   }
 
-  .faq__card--3 { transform: rotate(-2deg); }
+  .faq__card {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    max-width: 335px;
+  }
 
-  .faq__card--4 { transform: none; }
-  .faq__card--4 .faq__card-bg--back { transform: rotate(4deg) translate(10px, 4px); }
-  .faq__card--4 .faq__card-bg--front,
-  .faq__card--4 .faq__card-content--front { transform: rotate(-1.5deg); }
+  .faq__card-question { font-size: calc(20 * var(--u)); margin-bottom: calc(10 * var(--u)); }
+  .faq__card-answer { font-size: calc(14 * var(--u)); line-height: 170%; }
 
-  .faq__card:last-child { margin-bottom: 0; }
+  .faq__card--1 { --w: 335; left: auto; top: auto; width: 100%; aspect-ratio: 335 / 414; }
+  .faq__card--1 .faq__card-paper { left: calc(-16 * var(--u)); top: calc(-10.3 * var(--u)); width: calc(367 * var(--u)); }
+  .faq__card--1 .faq__card-tape { left: calc(172.5 * var(--u)); top: calc(-19.7 * var(--u)); width: calc(177 * var(--u)); }
+  .faq__card--1 .faq__card-content { left: calc(168 * var(--u)); top: calc(210 * var(--u)); width: calc(243 * var(--u)); transform: translate(-50%, -50%) rotate(-6.6deg); }
+
+  .faq__card--2 { --w: 335; left: auto; top: auto; width: 100%; aspect-ratio: 335 / 253; }
+  .faq__card--2 .faq__card-paper { left: calc(-11.8 * var(--u)); top: calc(-8.9 * var(--u)); width: calc(358.7 * var(--u)); }
+  .faq__card--2 .faq__card-pin { left: calc(158 * var(--u)); top: calc(7.3 * var(--u)); width: calc(29.3 * var(--u)); }
+  .faq__card--2 .faq__card-content { left: calc(178.5 * var(--u)); top: calc(139.5 * var(--u)); width: calc(293 * var(--u)); transform: translate(-50%, -50%) rotate(0deg); }
+
+  .faq__card--3 { --w: 335; left: auto; top: auto; width: 100%; aspect-ratio: 335 / 253; }
+  .faq__card--3 .faq__card-paper { left: calc(-8.7 * var(--u)); top: calc(-16.6 * var(--u)); width: calc(351.3 * var(--u)); }
+  .faq__card--3 .faq__card-content { left: calc(172.5 * var(--u)); top: calc(134 * var(--u)); width: calc(251 * var(--u)); transform: translate(-50%, -50%) rotate(0deg); }
+
+  .faq__card--4 { --w: 335; left: auto; top: auto; width: 100%; aspect-ratio: 335 / 293; }
+  .faq__card--4 .faq__card-paper { left: calc(-5.3 * var(--u)); top: calc(-1.2 * var(--u)); width: calc(352.3 * var(--u)); }
+  .faq__card--4 .faq__card-content { left: calc(146.5 * var(--u)); top: calc(155 * var(--u)); width: calc(202 * var(--u)); transform: translate(-50%, -50%) rotate(-6.6deg); }
+
+  .faq__card--5 { --w: 335; left: auto; top: auto; width: 100%; aspect-ratio: 335 / 414; }
+  .faq__card--5 .faq__card-paper { left: calc(-16.2 * var(--u)); top: calc(-7.8 * var(--u)); width: calc(364.9 * var(--u)); }
+  .faq__card--5 .faq__card-pin { left: calc(166.8 * var(--u)); top: calc(29.7 * var(--u)); width: calc(50.6 * var(--u)); }
+  .faq__card--5 .faq__card-content { left: calc(167.5 * var(--u)); top: calc(209.5 * var(--u)); width: calc(243 * var(--u)); transform: translate(-50%, -50%) rotate(7.5deg); }
+
+  .faq__card--3 .faq__card-tape { display: none; }
 }
 
-@media (max-width: 480px) {
-  .faq__title { font-size: 28px; }
-  .faq__card-question { font-size: 17px; }
-  .faq__card-answer { font-size: 13px; }
-  .faq__card--3 .faq__card-content { inset: 16% 12% 8% 16%; }
+@media (max-width: 768px) {
+  .faq__title { font-size: 28px; line-height: 34px; margin-bottom: 8px; }
+  .faq__subtitle { font-size: 14px; line-height: 170%; }
+  .faq__collage { margin-top: 20px; }
+  .faq + .footer--product { margin-top: 36px; }
 }
+
 
 /* ═══════════════════════════════════════════════════════
    PROFILE PAGE
