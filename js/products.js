@@ -70,29 +70,59 @@ function createQtyControl(product) {
   `;
 }
 
-/* Menu cards list both sizes of a flavor. The mini's tag is a link that opens
-   the flavor's page with The Mini already chosen. */
-function createSizeTags(tray, mini) {
-  // Phones drop the word "servings" so both sizes fit on one row.
-  const servings = tray.servings.replace(/\s*servings?$/i, '<span class="tag__unit">$&</span>');
+/* ─── SIZE SWITCH (The Full Table / The Mini) ───────────
+   Used on the home menu cards and in the product page's hero. */
+function createSizeSwitch(product, sizes) {
+  const option = (size, label) => {
+    const active = sizes[size] === product;
+    return `
+      <button type="button" class="size-switch__btn${active ? ' is-active' : ''}" data-size="${size}" aria-pressed="${active}">
+        <span class="size-switch__face">
+          <span class="size-switch__label">${label}</span>
+          <span class="size-switch__servings">${sizes[size].servings}</span>
+        </span>
+      </button>
+    `;
+  };
   return `
-          <span class="tag">
-            <img src="assets/icons/serving-icon.svg" alt="" class="tag__icon" />
-            <span><strong>Full Table</strong> &middot; ${servings}</span>
-          </span>
-          <a class="tag tag--mini" href="product?id=${mini.id}">
-            <img src="assets/icons/serving-icon.svg" alt="" class="tag__icon" />
-            <span><strong>Mini</strong> &middot; ${mini.servings}</span>
-          </a>`;
+    <div class="size-switch" role="group" aria-label="Size">
+      ${option('full', 'The Full Table')}
+      ${option('mini', 'The Mini')}
+    </div>
+  `;
 }
 
-/* Pass `mini` to show both sizes on the card (the home menu does). */
-function createMenuItem(product, mini) {
+/* Pass `sizes` ({ full, mini }) to put the size switch on the card, so either
+   size can be added to the cart without opening its page (home menu). */
+function createMenuItem(product, sizes) {
   const article = document.createElement('article');
   article.className = 'menu-item';
+  fillMenuItem(article, product, sizes);
+
+  if (sizes) {
+    article.addEventListener('click', (e) => {
+      const btn = e.target.closest('.size-switch__btn');
+      if (!btn || btn.classList.contains('is-active')) return;
+      const size = btn.dataset.size;
+      fillMenuItem(article, sizes[size], sizes);
+      wireQtyButtons(article);
+      article.querySelector(`.size-switch__btn[data-size="${size}"]`).focus({ preventScroll: true });
+      window.umami?.track('switch_size', { product: sizes[size].name, size, source: 'menu' });
+    });
+    // Loaded ahead, so the photo doesn't blink on the first switch.
+    new Image().src = sizes.mini.image;
+  }
+
+  return article;
+}
+
+/* Everything on the card belongs to the chosen size: photo, stock badge, tags,
+   price and the qty buttons. The name stays the flavor's. */
+function fillMenuItem(article, product, sizes) {
   article.dataset.id = product.id;
 
   const days = product.daysInAdvance;
+  const name = sizes ? sizes.full.name : product.name;
 
   article.innerHTML = `
     <div class="menu-item__media">
@@ -103,16 +133,17 @@ function createMenuItem(product, mini) {
       <div class="menu-item__data">
 
         <div class="menu-item__info">
-          <h3 class="menu-item__name">${product.name}</h3>
+          <h3 class="menu-item__name">${name}</h3>
           <p class="menu-item__desc">${product.description}</p>
         </div>
 
-        <div class="menu-item__tags${mini ? ' menu-item__tags--sizes' : ''}">
+        <div class="menu-item__tags">
+          ${sizes ? createSizeSwitch(product, sizes) : ''}
           <span class="tag">
             <img src="assets/icons/calendar-icon.svg" alt="" class="tag__icon" />
             ${days} day${days > 1 ? 's' : ''} in advance
           </span>
-          ${mini ? createSizeTags(product, mini) : `
+          ${sizes ? '' : `
           <span class="tag">
             <img src="assets/icons/serving-icon.svg" alt="" class="tag__icon" />
             ${product.servings}
@@ -133,8 +164,6 @@ function createMenuItem(product, mini) {
 
     </div>
   `;
-
-  return article;
 }
 
 /* ─── SHARED INTERACTIONS ─────────────────────────────────
@@ -242,7 +271,7 @@ function revealMenuItems(root = document) {
 function wireMenuItemLinks(root = document) {
   root.querySelectorAll('.menu-item').forEach(item => {
     item.addEventListener('click', (e) => {
-      if (e.target.closest('.menu-item__qty, .tag--mini')) return;
+      if (e.target.closest('.menu-item__qty, .size-switch')) return;
       window.location.href = `product?id=${item.dataset.id}`;
     });
   });
@@ -293,7 +322,16 @@ async function renderMenu() {
 
   renderKitchenFullNotice(list);
   const products = await getProducts();
-  menuProducts(products).forEach(product => list.appendChild(createMenuItem(product, findMiniOf(product, products))));
+  menuProducts(products).forEach(product => {
+    const mini = findMiniOf(product, products);
+    if (!mini) {
+      list.appendChild(createMenuItem(product));
+      return;
+    }
+    // Starts on the tray, unless only the mini can be ordered right now.
+    const start = product.outOfStock && !mini.outOfStock ? mini : product;
+    list.appendChild(createMenuItem(start, { full: product, mini }));
+  });
   wireMenuItemLinks();
   document.dispatchEvent(new CustomEvent('menu:rendered'));
 }

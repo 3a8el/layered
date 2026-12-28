@@ -3,33 +3,12 @@
    Single product page: reads ?id= from the URL, renders
    the product hero + related products, wires the tabs.
    A flavor with a mini gets a size switch in the hero.
-   Reuses getProducts()/createMenuItem()/wireQtyButtons()/
+   Reuses getProducts()/createMenuItem()/createSizeSwitch()/wireQtyButtons()/
    revealMenuItems()/wireMenuItemLinks() from products.js.
 ═══════════════════════════════════════════════════════ */
 
 function getProductIdFromUrl() {
   return new URLSearchParams(window.location.search).get('id');
-}
-
-/* ─── SIZE SWITCH (The Full Table / The Mini) ─────────── */
-function createSizeSwitch(product, sizes) {
-  const option = (size, label) => {
-    const active = sizes[size] === product;
-    return `
-      <button type="button" class="size-switch__btn${active ? ' is-active' : ''}" data-size="${size}" aria-pressed="${active}">
-        <span class="size-switch__face">
-          <span class="size-switch__label">${label}</span>
-          <span class="size-switch__servings">${sizes[size].servings}</span>
-        </span>
-      </button>
-    `;
-  };
-  return `
-    <div class="size-switch" role="group" aria-label="Size">
-      ${option('full', 'The Full Table')}
-      ${option('mini', 'The Mini')}
-    </div>
-  `;
 }
 
 function renderProductHero(product, sizes) {

@@ -529,32 +529,6 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   flex-shrink: 0;
 }
 
-.tag strong { font-weight: 700; }
-
-/* A link to the mini. Not filled at rest: next to the tray's price it would
-   look like the mini is the size being bought. */
-.tag--mini {
-  text-decoration: none;
-  transition: background 0.2s ease;
-}
-
-.tag--mini:hover { background: #FCDBDC; }
-
-.tag--mini::after {
-  content: '';
-  width: 5px;
-  height: 5px;
-  margin: 0 2px;
-  border: solid #F48486;
-  border-width: 1.5px 1.5px 0 0;
-  transform: rotate(45deg);
-}
-
-.tag--mini:focus-visible {
-  outline: 2px solid #F48486;
-  outline-offset: 2px;
-}
-
 /* ─── QUANTITY CONTROL ────────────────────────────────── */
 .menu-item__qty {
   display: flex;
@@ -710,16 +684,6 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
     flex: 1 1 100%;
     justify-content: center;
   }
-
-  /* Both sizes on the card: day + last order on row one, sizes on row two. */
-  .menu-item__tags--sizes .tag { padding: 8px; }
-  .menu-item__tags--sizes .tag:first-child,
-  .menu-item__tags--sizes .tag--wide {
-    order: -1;
-    flex: 1 1 auto;
-  }
-
-  .tag__unit { display: none; }
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1188,6 +1152,11 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   white-space: nowrap;
 }
 
+/* On menu cards it sits in the tags row, so it's a little shorter there. */
+.menu-item__tags { align-items: center; }
+.menu-item .size-switch { cursor: default; }
+.menu-item .size-switch__face { min-height: 32px; padding: 6px 14px; }
+
 /* The description is pulled up under the name; not when the switch is between. */
 .size-switch + .product-hero__desc { margin-top: 0; }
 
@@ -1200,6 +1169,11 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
     min-height: 48px;
     padding: 4px 8px;
   }
+
+  .menu-item .size-switch { flex: 1 1 100%; }
+  .menu-item .size-switch__face { min-height: 48px; padding: 4px 8px; }
+  .menu-item .size-switch ~ .tag--wide { flex: 1 1 auto; }
+  .menu-item .size-switch ~ .tag { padding: 8px; }
 }
 
 /* ─── TABS ─────────────────────────────────────────────── */
