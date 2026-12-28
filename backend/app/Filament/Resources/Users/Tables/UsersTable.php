@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Users\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class UsersTable
@@ -32,10 +34,17 @@ class UsersTable
                 TextColumn::make('orders_count')
                     ->label('Orders')
                     ->counts('orders'),
+                IconColumn::make('wants_updates')
+                    ->label('Wants updates')
+                    ->boolean(),
                 TextColumn::make('created_at')
                     ->label('Joined')
                     ->dateTime()
                     ->sortable(),
+            ])
+            ->filters([
+                TernaryFilter::make('wants_updates')
+                    ->label('Wants updates'),
             ])
             ->recordActions([
                 EditAction::make(),

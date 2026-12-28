@@ -26,11 +26,11 @@ class OrdersFeedController extends Controller
     private const FLAVORS = [
         'creme' => 'Crème',
         'halawa' => 'Halawa',
-        'dolce' => 'Dulce de Leche',
+        'dulce' => 'Dulce de Leche',
         'pistachio' => 'Pistachio',
         'mini-creme' => 'Mini Crème',
         'mini-halawa' => 'Mini Halawa',
-        'mini-dolce' => 'Mini Dulce de Leche',
+        'mini-dulce' => 'Mini Dulce de Leche',
         'mini-pistachio' => 'Mini Pistachio',
     ];
 

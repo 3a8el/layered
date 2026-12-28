@@ -7,6 +7,22 @@
 
 const CART_KEY = 'layered_cart';
 
+/* Product ids that were renamed: carts saved before the change, and old
+   links, still use the first one. */
+const RENAMED_PRODUCTS = { 'dolce': 'dulce', 'mini-dolce': 'mini-dulce' };
+
+(function renameCartProducts() {
+  const cart = getCart();
+  let changed = false;
+  Object.entries(RENAMED_PRODUCTS).forEach(([oldId, newId]) => {
+    if (!cart[oldId]) return;
+    cart[newId] = { ...cart[oldId], id: newId, qty: cart[oldId].qty + (cart[newId]?.qty || 0) };
+    delete cart[oldId];
+    changed = true;
+  });
+  if (changed) localStorage.setItem(CART_KEY, JSON.stringify(cart));
+})();
+
 function getCart() {
   try {
     return JSON.parse(localStorage.getItem(CART_KEY)) || {};
@@ -45,6 +61,13 @@ function getCartCount() {
 
 function getCartTotal() {
   return getCartItems().reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+/* Every price on the site goes through here: "EGP 1,960". 'en-US' keeps the
+   same digits and comma whatever language the visitor's browser is in. */
+function formatPrice(amount) {
+  // The space is a non-breaking one, so a price never splits over two lines.
+  return `EGP\u00a0${Number(amount).toLocaleString('en-US')}`;
 }
 
 function clearCart() {

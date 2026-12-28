@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Mail\OrderCancelledMail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Throwable;
 
 #[Fillable([
     'order_number', 'user_id', 'address_id',
@@ -36,6 +40,7 @@ class Order extends Model
             }
             if ($order->status === 'cancelled') {
                 $order->items()->get()->each->returnStock();
+                $order->emailCancellation();
             } elseif ($order->getOriginal('status') === 'cancelled') {
                 $order->items()->get()->each->takeStock();
             }
@@ -47,6 +52,26 @@ class Order extends Model
                 $order->items()->get()->each->returnStock();
             }
         });
+    }
+
+    /** The name typed at checkout, not the one saved for that email address. */
+    public function firstName(): string
+    {
+        return Str::before(trim((string) $this->delivery_name), ' ') ?: ($this->user?->first_name ?? 'there');
+    }
+
+    /** A failed email shouldn't stop the order from being cancelled. */
+    private function emailCancellation(): void
+    {
+        if (blank($this->delivery_email)) {
+            return;
+        }
+
+        try {
+            Mail::to($this->delivery_email)->send(new OrderCancelledMail($this->loadMissing('items')));
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 
     /* 2+ minis = free delivery, in Alexandria, for orders of minis only.

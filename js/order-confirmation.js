@@ -19,8 +19,8 @@ function initConfirmationPage() {
   const amountDueNow = Math.round(order.total * 0.5);
 
   document.getElementById('orderNumber').textContent = order.number;
-  document.getElementById('amountDueNow').textContent = amountDueNow.toLocaleString();
-  document.getElementById('orderTotalAmount').textContent = order.total.toLocaleString();
+  document.getElementById('amountDueNow').textContent = formatPrice(amountDueNow);
+  document.getElementById('orderTotalAmount').textContent = formatPrice(order.total);
 
   const message = `Hi! Here's my payment receipt for order ${order.number}.`;
   document.getElementById('whatsappLink').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

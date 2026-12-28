@@ -145,7 +145,7 @@ So:
   checkout.html        Checkout
   order-confirmation.html
   profile.html         Account, addresses, past orders
-  our-story.html, faqs.html, reset-password.html
+  our-story.html, faqs.html, policies.html, reset-password.html
   css/style.css        ALL storefront styles (one large file)
   js/                  One script per concern; see below
   assets/icons, assets/images, fonts/
@@ -194,6 +194,9 @@ CHANGELOG.md           Shared human-readable log of changes (see above)
 - **Delivery times**: the list offered every day and the ones marked full on a
   given day are settings too, edited from the Orders page in the dashboard and
   exposed at `GET /api/kitchen`.
+- **Emails**: customers get one when they order and one when the order is
+  switched to Cancelled (`Order::booted()`). The shop gets one per website order,
+  at `Setting::orderAlertEmail()`, edited from the Orders page.
 - Settings are a simple key/value table (`App\Models\Setting`).
 - **Guest checkout:** customer sign-in is off on the storefront
   (`CUSTOMER_ACCOUNTS_ENABLED` in `js/auth.js`). `POST /api/orders` is public

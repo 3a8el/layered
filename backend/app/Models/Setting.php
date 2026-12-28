@@ -45,6 +45,14 @@ class Setting extends Model
         return $date ? Carbon::parse($date)->startOfDay() : null;
     }
 
+    /** Where new-order emails go. Changed from the Orders page in the dashboard. */
+    public static function orderAlertEmail(): ?string
+    {
+        $email = static::find('order_alert_email') ? static::get('order_alert_email') : 'layeredlyrd@gmail.com';
+
+        return filled($email) ? $email : null;
+    }
+
     /** Used until the times are edited in the dashboard for the first time. */
     private const DEFAULT_DELIVERY_TIMES = ['10-12 AM', '1-3 PM', '3-5 PM', '5-7 PM'];
 

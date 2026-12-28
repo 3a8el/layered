@@ -200,6 +200,11 @@ function initNavbar() {
   attachPress(menuBtn, menuFace);
   attachPress(cartBtn, cartFace);
 
+  // Checkout and the pages after it have no cart panel of their own.
+  if (!document.getElementById('cartPanel')) {
+    cartBtn.addEventListener('click', () => { window.location.href = '/#cart'; });
+  }
+
   menuBtn.addEventListener('mouseenter', () => hamburger.classList.add('is-hovered'));
   menuBtn.addEventListener('mouseleave', () => hamburger.classList.remove('is-hovered'));
 

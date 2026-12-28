@@ -29,6 +29,7 @@ class ListOrders extends ListRecords
         return [
             $this->fullTimesAction(),
             $this->deliveryTimesAction(),
+            $this->alertEmailAction(),
             CreateAction::make(),
         ];
     }
@@ -109,6 +110,30 @@ class ListOrders extends ListRecords
                 Setting::saveDeliveryTimes(array_values($data['times']));
 
                 Notification::make()->title('Delivery times saved')->success()->send();
+            });
+    }
+
+    /** Where the "new order" emails go. */
+    private function alertEmailAction(): Action
+    {
+        return Action::make('alertEmail')
+            ->label('Order alerts')
+            ->color('gray')
+            ->modalHeading('Order alerts')
+            ->modalDescription('Every new website order is emailed to this address.')
+            ->modalSubmitActionLabel('Save')
+            ->fillForm(fn (): array => ['email' => Setting::orderAlertEmail()])
+            ->schema([
+                TextInput::make('email')
+                    ->label('Email address')
+                    ->email()
+                    ->maxLength(255)
+                    ->helperText('Leave it empty to stop the emails.'),
+            ])
+            ->action(function (array $data): void {
+                Setting::put('order_alert_email', trim((string) ($data['email'] ?? '')));
+
+                Notification::make()->title('Order alerts saved')->success()->send();
             });
     }
 

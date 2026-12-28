@@ -40,6 +40,7 @@ class OrderForm
                         'cancelled' => 'Cancelled',
                     ])
                     ->required()
+                    ->helperText('Saving as Cancelled emails the customer and gives the trays back.')
                     ->visibleOn('edit'),
                 DatePicker::make('delivery_date')
                     ->required(),

@@ -142,7 +142,7 @@ function createMenuItem(product) {
       </div>
 
       <div class="menu-item__side">
-        <span class="menu-item__price">EGP ${product.price}</span>
+        <span class="menu-item__price">${formatPrice(product.price)}</span>
 
         ${createQtyControl(product)}
       </div>
@@ -337,7 +337,7 @@ function fillMenuTabPrices(products) {
     // The price part is its own span so phones can hide it (see style.css).
     const extra = document.createElement('span');
     extra.className = 'menu-tab__price';
-    extra.textContent = prices.length ? ` · from EGP ${Math.min(...prices)}` : ' · coming soon';
+    extra.textContent = prices.length ? ` · from ${formatPrice(Math.min(...prices))}` : ' · coming soon';
     el.textContent = TAB_DESCRIPTIONS[size];
     el.appendChild(extra);
   });

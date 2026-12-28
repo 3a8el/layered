@@ -8,7 +8,8 @@
 ═══════════════════════════════════════════════════════ */
 
 function getProductIdFromUrl() {
-  return new URLSearchParams(window.location.search).get('id');
+  const id = new URLSearchParams(window.location.search).get('id');
+  return RENAMED_PRODUCTS[id] || id;
 }
 
 function renderProductHero(product, sizes) {
@@ -65,7 +66,7 @@ function renderProductHero(product, sizes) {
       </div>
 
       <div class="product-hero__footer">
-        <span class="product-hero__price">EGP ${product.price}</span>
+        <span class="product-hero__price">${formatPrice(product.price)}</span>
 
         ${createQtyControl(product)}
       </div>

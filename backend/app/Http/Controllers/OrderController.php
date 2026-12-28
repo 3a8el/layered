@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewOrderAlertMail;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
 use App\Models\Product;
@@ -40,6 +41,7 @@ class OrderController extends Controller
             'delivery_date' => ['required', 'date'],
             'delivery_time_slot' => ['required', 'string'],
             'payment_method' => ['required', 'string', 'in:instapay'],
+            'wants_updates' => ['nullable', 'boolean'],
         ]);
 
         $data['email'] = strtolower(trim($data['email']));
@@ -122,6 +124,14 @@ class OrderController extends Controller
             report($e);
         }
 
+        if ($alertEmail = Setting::orderAlertEmail()) {
+            try {
+                Mail::to($alertEmail)->send(new NewOrderAlertMail($order));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         return response()->json($this->transform($order), 201);
     }
 
@@ -166,6 +176,11 @@ class OrderController extends Controller
 
         if (! $user->wasRecentlyCreated && blank($user->phone)) {
             $user->update(['phone' => $data['phone']]);
+        }
+
+        // Ticking the box signs them up; leaving it empty later doesn't undo it.
+        if ($data['wants_updates'] ?? false) {
+            $user->update(['wants_updates' => true]);
         }
 
         return $user;

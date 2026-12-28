@@ -89,7 +89,7 @@ function createOfferPick(mini) {
       <img src="${mini.image}" alt="" class="cart-offer__pick-img" />
       <div class="cart-offer__pick-info">
         <span class="cart-offer__pick-name">${mini.name.replace(/^mini\s+/i, '')}</span>
-        <span class="cart-offer__pick-price">EGP ${mini.price}</span>
+        <span class="cart-offer__pick-price">${formatPrice(mini.price)}</span>
       </div>
       <button type="button" class="qty-btn qty-btn--plus" data-pick="${mini.id}" aria-label="Add ${mini.name}">
         <div class="qty-btn__face"><span class="qty-icon qty-icon--plus"></span></div>
@@ -162,7 +162,7 @@ function renderCartPanel() {
   const totalEl  = document.getElementById('cartTotal');
 
   countEl.textContent = `${count} Item${count === 1 ? '' : 's'}`;
-  totalEl.textContent = `EGP ${getCartTotal()}`;
+  totalEl.textContent = formatPrice(getCartTotal());
 
   list.innerHTML = '';
 
@@ -179,7 +179,7 @@ function renderCartPanel() {
         <img src="${item.image}" alt="${item.name}" class="cart-item__img" />
         <div class="cart-item__info">
           <h4 class="cart-item__name">${item.name}</h4>
-          <span class="cart-item__price">EGP ${item.price}</span>
+          <span class="cart-item__price">${formatPrice(item.price * item.qty)}</span>
         </div>
         ${createQtyControl(item)}
       `;
@@ -220,12 +220,29 @@ function positionCartPanel() {
    flashing a scrollbar open for the duration of the animation. Re-
    triggered on every open, not just the first. */
 function animateCartPanelContents(panel) {
-  const pieces = panel.querySelectorAll('.cart-panel__header, .cart-item, .cart-panel__empty, .cart-offer, .cart-panel__timer, .cart-panel__footer');
+  const pieces = panel.querySelectorAll('.cart-panel__header, .cart-item, .cart-panel__empty, .cart-offer, .cart-panel__timer, .cart-panel__footer > *');
   gsap.set(pieces, { scale: 0.5, opacity: 0 });
   gsap.to(pieces, {
     scale: 1, opacity: 1, duration: 0.35, ease: 'power2.out',
     stagger: 0.06, overwrite: true,
   });
+}
+
+/* When the cart is taller than the screen, the checkout bar waits below the
+   edge and slides in as soon as the customer scrolls, then stays put (it's
+   position:sticky). In a short cart it's simply there. */
+function tuckCheckoutBar(panel) {
+  const bar = document.getElementById('cartFooter');
+  const tucked = panel.scrollHeight > panel.clientHeight + 1;
+  bar.classList.toggle('is-tucked', tucked);
+  if (!tucked) return;
+
+  const onScroll = () => {
+    if (panel.scrollTop < 8) return;
+    bar.classList.remove('is-tucked');
+    panel.removeEventListener('scroll', onScroll);
+  };
+  panel.addEventListener('scroll', onScroll, { passive: true });
 }
 
 function initCartPanel() {
@@ -237,9 +254,11 @@ function initCartPanel() {
 
   const open  = () => {
     positionCartPanel();
+    panel.scrollTop = 0;
     document.getElementById('navMenuPanel')?.classList.remove('is-open');
     panel.classList.add('is-open');
     animateCartPanelContents(panel);
+    tuckCheckoutBar(panel);
   };
   const close = () => panel.classList.remove('is-open');
 
@@ -261,6 +280,12 @@ function initCartPanel() {
     if (e.key === 'Escape') close();
   });
 
+  // "Back to cart" and the cart button on pages without a cart land here.
+  if (window.location.hash === '#cart') {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    setTimeout(open, 400);
+  }
+
   const checkoutBtn = document.getElementById('cartCheckout');
   if (checkoutBtn) {
     checkoutBtn.addEventListener('click', () => {
@@ -270,5 +295,7 @@ function initCartPanel() {
 }
 
 document.addEventListener('cart:updated', renderCartPanel);
+// Changing the cart shows the bar too: the new cart may be too short to scroll.
+document.addEventListener('cart:updated', () => document.getElementById('cartFooter').classList.remove('is-tucked'));
 renderCartPanel();
 initCartPanel();

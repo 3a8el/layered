@@ -65,7 +65,7 @@ async function renderOrders() {
       <span class="profile__orders-number">${order.number}</span>
       <span>${order.items.join(', ')}</span>
       <span>${formatOrderDate(order.date)}</span>
-      <span>${order.total.toLocaleString()} EGP</span>
+      <span>${formatPrice(order.total)}</span>
       <span class="profile__status ${statusClass}">${order.status}</span>
     `;
     table.appendChild(row);

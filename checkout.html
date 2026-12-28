@@ -4,10 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Layered — Checkout</title>
+  <meta name="description" content="Homemade layered desserts from Mama &amp; Lala's kitchen in Alexandria. Made fresh per order and delivered to your door." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Layered" />
+  <meta property="og:title" content="Layered: Sweet &amp; Stacked" />
+  <meta property="og:description" content="From Mama &amp; Lala to your doorstep. Homemade in Alexandria, fresh per order." />
+  <meta property="og:image" content="https://layered-eg.com/assets/images/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/icons/favicon.png" type="image/png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026122806" />
+  <link rel="stylesheet" href="css/style.css?v=2026122807" />
   <script defer src="https://cloud.umami.is/script.js" data-website-id="140b28f5-6e74-4fa5-b782-888e9e293651"></script>
 </head>
 <body>
@@ -119,7 +131,7 @@
 
   <div class="checkout">
 
-    <a href="/" class="checkout__back">&laquo; back to cart</a>
+    <a href="/#cart" class="checkout__back">&laquo; back to cart</a>
 
     <!-- Order form + confirmation live in the same wrapper; JS toggles between them -->
     <form class="checkout__grid" id="checkoutForm" novalidate>
@@ -130,9 +142,9 @@
         <div class="checkout__section">
           <h2 class="checkout__section-title">Contact <span class="checkout__required">*</span></h2>
           <div class="checkout__fields">
-            <input type="email" class="form-input" id="checkoutEmail" placeholder="Email Address" required />
+            <input type="email" class="form-input" id="checkoutEmail" placeholder="Email Address" aria-label="Email address" autocomplete="email" required />
             <label class="form-checkbox">
-              <input type="checkbox" />
+              <input type="checkbox" id="wantsUpdates" />
               <span class="form-checkbox__box"></span>
               <span>Keep me in the loop — new flavors, drops &amp; updates.</span>
             </label>
@@ -145,8 +157,8 @@
           <div class="checkout__fields">
 
             <div class="checkout__row">
-              <input type="text" class="form-input" id="checkoutFirstName" placeholder="First Name" required />
-              <input type="text" class="form-input" id="checkoutLastName" placeholder="Last Name" required />
+              <input type="text" class="form-input" id="checkoutFirstName" placeholder="First Name" aria-label="First name" autocomplete="given-name" required />
+              <input type="text" class="form-input" id="checkoutLastName" placeholder="Last Name" aria-label="Last name" autocomplete="family-name" required />
             </div>
 
             <div id="manualAddressFields">
@@ -163,23 +175,43 @@
                 <!-- North Coast is off for the winter. To bring it back, add:
                      <option value="North Coast">North Coast</option>
                      Its EGP 250 fee is still set up in js/checkout.js and Order.php. -->
-                <option value="Smouha">Smouha</option>
-                <option value="Roushdy">Roushdy</option>
-                <option value="Stanley">Stanley</option>
-                <option value="Sidi Gaber">Sidi Gaber</option>
-                <option value="Miami">Miami</option>
-                <option value="Gleem">Gleem</option>
-                <option value="San Stefano">San Stefano</option>
-                <option value="Sporting">Sporting</option>
-                <option value="Kafr Abdo">Kafr Abdo</option>
-                <option value="Loran">Loran</option>
+                <option value="Anfoushi">Anfoushi</option>
+                <option value="Attarin">Attarin</option>
+                <option value="Azarita">Azarita</option>
+                <option value="Bacos">Bacos</option>
+                <option value="Bahary">Bahary</option>
                 <option value="Bolkly">Bolkly</option>
+                <option value="Camp Caesar">Camp Caesar</option>
+                <option value="Chatby">Chatby</option>
+                <option value="Cleopatra">Cleopatra</option>
                 <option value="Downtown">Downtown</option>
+                <option value="Fleming">Fleming</option>
+                <option value="Ganaklis">Ganaklis</option>
+                <option value="Gleem">Gleem</option>
+                <option value="Ibrahimia">Ibrahimia</option>
+                <option value="Kafr Abdou">Kafr Abdou</option>
+                <option value="Louran">Louran</option>
+                <option value="Mansheya">Mansheya</option>
+                <option value="Moharam Bek">Moharam Bek</option>
+                <option value="Mostafa Kamel">Mostafa Kamel</option>
+                <option value="Raml Station">Raml Station</option>
+                <option value="Ras El Tin">Ras El Tin</option>
+                <option value="Roushdy">Roushdy</option>
+                <option value="Saba Pasha">Saba Pasha</option>
+                <option value="San Stefano">San Stefano</option>
+                <option value="Schutz">Schutz</option>
+                <option value="Sidi Gaber">Sidi Gaber</option>
+                <option value="Smouha">Smouha</option>
+                <option value="Sporting">Sporting</option>
+                <option value="Stanley">Stanley</option>
+                <option value="Tharwat">Tharwat</option>
+                <option value="Victoria">Victoria</option>
+                <option value="Zizinia">Zizinia</option>
               </select>
 
-              <input type="text" class="form-input" id="fullAddress" placeholder="Full Address" required />
-              <input type="text" class="form-input" id="floorApartment" placeholder="Floor / Apartment" required />
-              <input type="tel" class="form-input" id="checkoutPhone" placeholder="Phone Number" required />
+              <input type="text" class="form-input" id="fullAddress" placeholder="Full Address" aria-label="Full address" autocomplete="street-address" required />
+              <input type="text" class="form-input" id="floorApartment" placeholder="Floor / Apartment" aria-label="Floor and apartment" required />
+              <input type="tel" class="form-input" id="checkoutPhone" placeholder="Phone Number" aria-label="Phone number" autocomplete="tel" required />
             </div>
           </div>
         </div>
@@ -219,7 +251,7 @@
               <span class="checkout__payment-label">InstaPay</span>
               <img src="assets/icons/instapay.svg" alt="" class="checkout__payment-logo" />
             </label>
-            <p class="checkout__payment-note">A 50% deposit<span id="depositAmount"></span> is collected now to lock in your order</p>
+            <p class="checkout__payment-note">A 50% deposit<span id="depositAmount"></span> is collected now to lock in your order. <a href="policies#refunds" target="_blank">How refunds work</a></p>
           </div>
         </div>
 
@@ -331,6 +363,7 @@
 
     <div class="footer__bottom">
       <p class="footer__copy">Copyright &copy; 2026 Layered. All Rights Reserved.</p>
+      <p class="footer__legal"><a href="policies#refunds">Refunds</a> <a href="policies#privacy">Privacy</a></p>
       <p class="footer__credit">Designed and developed with love by Layered's team ;)</p>
     </div>
 
@@ -340,12 +373,12 @@
   <!-- GSAP CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="js/nav.js?v=2026122806"></script>
-  <script src="js/api.js?v=2026122806"></script>
-  <script src="js/auth.js?v=2026122806"></script>
-  <script src="js/nav-menu.js?v=2026122806"></script>
-  <script src="js/cart.js?v=2026122806"></script>
-  <script src="js/custom-select.js?v=2026122806"></script>
-  <script src="js/checkout.js?v=2026122806"></script>
+  <script src="js/nav.js?v=2026122807"></script>
+  <script src="js/api.js?v=2026122807"></script>
+  <script src="js/auth.js?v=2026122807"></script>
+  <script src="js/nav-menu.js?v=2026122807"></script>
+  <script src="js/cart.js?v=2026122807"></script>
+  <script src="js/custom-select.js?v=2026122807"></script>
+  <script src="js/checkout.js?v=2026122807"></script>
 </body>
 </html>

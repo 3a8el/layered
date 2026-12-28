@@ -9,6 +9,37 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-12-28 — Yara (full round on the site: emails, areas, refunds page, fixes)
+- **Slugs: `dolce` → `dulce`, `mini-dolce` → `mini-dulce`.** Old links and
+  saved carts still work (`RENAMED_PRODUCTS` in `js/cart.js`). The orders feed
+  uses the new slugs. Image file names keep "dolce", since products point to them.
+- **Product text, changed by migration** so it goes out with the slugs:
+  "Créme" → "Crème", and allergens now include eggs (in every biscuit) and
+  sesame for halawa (tahini). Only the old standard line is replaced.
+- **New emails:** the customer gets one when an order is switched to Cancelled,
+  and the shop gets one for every new website order. The shop's address is set
+  with the new "Order alerts" button on the Orders page.
+  (`app/Mail/OrderCancelledMail.php`, `app/Mail/NewOrderAlertMail.php`)
+- **"Keep me in the loop" is saved** now, as "Wants updates" on the Users page.
+- **New page: `/policies`** (refunds + privacy), linked from every footer and
+  from checkout. (`policies.html`)
+- **Cart:** in a cart taller than the screen, the bar with the total and
+  Proceed to Checkout slides in on the first scroll and stays. Lines show price
+  x quantity. (`js/cart-panel.js`)
+- The cart button did nothing on checkout and the pages after it. It and "back
+  to cart" now open the cart. (`js/nav.js`, `checkout.html`)
+- Checkout: 32 areas (Miami is out, by choice), a phone number check that also
+  takes Arabic digits, and 16px fields on phones so iPhones don't zoom in.
+- Tablets: the product page was wider than the screen, with the + button cut
+  off (since the size switch went live). It fits now. (`css/style.css`)
+- Every price reads "EGP 1,960" through one function, `formatPrice()`.
+- Share picture and description, and a browser tab icon, on every page.
+- **Two new migrations** (`..._230000_rename_dolce...`, `..._231000_add_wants_updates...`).
+  Both run by themselves on deploy. No new `.env` keys.
+- New tests: `backend/tests/Feature/OrderEmailsTest.php`.
+- Cache-buster bumped to `?v=2026122807` on all pages.
+- Deployed: automatic on merge
+
 ## 2026-12-28 — Yara (number available per product, sells out by itself)
 - **Dashboard, Products page: new "Available" box.** Every order takes from the
   number; at 0 the product turns "Out of stock" by itself, and refilling it

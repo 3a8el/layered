@@ -32,7 +32,7 @@ function renderOrderSummary() {
         <span class="summary-item__qty">${item.qty}</span>
       </div>
       <h4 class="summary-item__name">${item.name}</h4>
-      <span class="summary-item__price">EGP ${item.price}</span>
+      <span class="summary-item__price">${formatPrice(item.price * item.qty)}</span>
     `;
     list.appendChild(row);
   });
@@ -45,8 +45,8 @@ function renderOrderSummary() {
   const missedFree = !isFree && hasFreeDelivery();
   const total = subtotal + shippingFee;
 
-  document.getElementById('summarySubtotal').textContent = `${subtotal.toLocaleString()} EGP`;
-  const feeText = isFree ? 'free, on mama' : `EGP ${shippingFee}`;
+  document.getElementById('summarySubtotal').textContent = formatPrice(subtotal);
+  const feeText = isFree ? 'free, on mama' : formatPrice(shippingFee);
   document.getElementById('summaryDelivery').textContent = feeText;
   document.getElementById('summaryDelivery').classList.toggle('is-free', isFree);
   document.getElementById('shippingFeeLabel').textContent = isFree ? 'Delivery' : 'Shipping Fees';
@@ -57,8 +57,8 @@ function renderOrderSummary() {
       ? 'Free delivery on minis is for Alexandria only'
       : 'Including shipping fees';
   // Same rounding as the confirmation page and email.
-  document.getElementById('depositAmount').textContent = ` (EGP ${Math.round(total * 0.5).toLocaleString()})`;
-  document.getElementById('summaryTotal').textContent = `EGP ${total.toLocaleString()}`;
+  document.getElementById('depositAmount').textContent = ` (${formatPrice(Math.round(total * 0.5))})`;
+  document.getElementById('summaryTotal').textContent = formatPrice(total);
 }
 
 /* toISOString() converts to UTC, which shifts the date backward
@@ -142,6 +142,11 @@ function showCheckoutError(message) {
   el.classList.toggle('is-visible', Boolean(message));
 }
 
+/* "٠١٠" -> "010", for customers typing on an Arabic keyboard. */
+function toLatinDigits(text) {
+  return text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+
 /* Selects enhanced by custom-select.js (neighborhood, delivery time, ...)
    are display:none in the DOM -- the real, visible thing on screen is the
    .custom-select wrapper it inserted right after itself. Highlighting or
@@ -169,6 +174,10 @@ function clearCheckoutInvalidHighlights(form) {
    Finds the first empty/invalid required field in reading order,
    scrolls to it, and highlights it in the brand's dark pink. */
 function validateCheckoutForm(form) {
+  const phone = document.getElementById('checkoutPhone');
+  const digits = toLatinDigits(phone.value).replace(/\D/g, '').length;
+  phone.setCustomValidity(phone.value && (digits < 10 || digits > 15) ? 'phone' : '');
+
   clearCheckoutInvalidHighlights(form);
 
   const requiredFields = Array.from(form.querySelectorAll('[required]')).filter(f => !f.disabled);
@@ -188,7 +197,11 @@ function validateCheckoutForm(form) {
   firstInvalid.addEventListener('input', clearOnInteraction, { once: true });
   firstInvalid.addEventListener('change', clearOnInteraction, { once: true });
 
-  showCheckoutError('Please fill in the highlighted field.');
+  showCheckoutError(!firstInvalid.value
+    ? 'Please fill in the highlighted field.'
+    : firstInvalid.id === 'checkoutPhone'
+      ? 'Please check your phone number. It should have at least 10 digits.'
+      : 'Please check the highlighted field.');
   return false;
 }
 
@@ -215,9 +228,10 @@ function wireCheckoutForm() {
         neighborhood: document.getElementById('neighborhood').value,
         full_address: document.getElementById('fullAddress').value.trim(),
         floor_apartment: document.getElementById('floorApartment').value.trim(),
-        phone: document.getElementById('checkoutPhone').value.trim(),
+        phone: toLatinDigits(document.getElementById('checkoutPhone').value).trim(),
         delivery_date: document.getElementById('deliveryDate').value,
         delivery_time_slot: document.getElementById('deliveryTime').value,
+        wants_updates: document.getElementById('wantsUpdates').checked,
         payment_method: form.querySelector('input[name="payment"]:checked').value,
       };
 
