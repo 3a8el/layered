@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['slug', 'size', 'name', 'price', 'image', 'images', 'description', 'allergens', 'days_in_advance', 'last_order_time', 'servings', 'is_active', 'is_out_of_stock', 'is_few_left'])]
+#[Fillable(['slug', 'size', 'name', 'price', 'image', 'images', 'description', 'allergens', 'days_in_advance', 'last_order_time', 'servings', 'is_active', 'is_out_of_stock', 'is_few_left', 'stock'])]
 class Product extends Model
 {
     protected function casts(): array
@@ -17,7 +17,25 @@ class Product extends Model
             'is_out_of_stock' => 'boolean',
             'is_few_left' => 'boolean',
             'images' => 'array',
+            'stock' => 'integer',
         ];
+    }
+
+    /**
+     * "stock" is how many can still be ordered, or null when it isn't
+     * counted. Reaching 0 switches "Out of stock" on, and refilling it from
+     * 0 switches it off again. Out of stock can still be switched on by hand
+     * at any number.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Product $product): void {
+            if ($product->stock === 0) {
+                $product->is_out_of_stock = true;
+            } elseif ($product->isDirty('stock') && $product->getOriginal('stock') === 0) {
+                $product->is_out_of_stock = false;
+            }
+        });
     }
 
     /**

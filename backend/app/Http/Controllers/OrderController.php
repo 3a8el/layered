@@ -80,6 +80,7 @@ class OrderController extends Controller
         $total = $subtotal + $shippingFee;
 
         $order = DB::transaction(function () use ($data, $subtotal, $shippingFee, $total, $products) {
+            $this->checkStock($data['items']);
             $user = $this->customerFor($data);
 
             $order = $user->orders()->create([
@@ -122,6 +123,23 @@ class OrderController extends Controller
         }
 
         return response()->json($this->transform($order), 201);
+    }
+
+    /* Inside the order's transaction with the products locked, so two people
+       can't both get the last tray. OrderItem::takeStock() does the counting. */
+    private function checkStock(array $items): void
+    {
+        $wanted = collect($items)->groupBy('slug')->map->sum('quantity');
+
+        foreach (Product::whereIn('slug', $wanted->keys())->orderBy('id')->lockForUpdate()->get() as $product) {
+            if ($product->stock !== null && $wanted[$product->slug] > $product->stock) {
+                throw ValidationException::withMessages([
+                    'items' => [$product->stock === 0
+                        ? "{$product->name} just sold out. Please remove it from your cart."
+                        : "Only {$product->stock} {$product->name} left. Please lower the quantity in your cart."],
+                ]);
+            }
+        }
     }
 
     /* Customers check out without signing in (customer accounts are switched

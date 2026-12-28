@@ -9,6 +9,26 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-12-28 — Yara (number available per product, sells out by itself)
+- **Dashboard, Products page: new "Available" box.** Every order takes from the
+  number; at 0 the product turns "Out of stock" by itself, and refilling it
+  puts it back on sale. Cancelling an order, or deleting one that hasn't gone
+  out, gives its trays back. Empty = no limit, which is how everything starts.
+  (`Product.php`, `OrderItem.php`, `Order.php`, `ProductsTable.php`,
+  `ProductForm.php`, `EditProduct.php`)
+- `POST /api/orders` refuses more than are left, with the products locked so
+  two people can't both buy the last one. Orders added in the dashboard count
+  too, but aren't refused. (`OrderController.php`)
+- `GET /api/products` has a new `stock` field (null = not counted). The shop
+  stops at that number and shows "Only 2 left". (`js/products.js`,
+  `js/cart-panel.js`, `css/style.css`)
+- **One new migration**, `2026_12_28_210000_add_stock_to_products_table`: adds
+  `products.stock` and `order_items.stock_taken`. It only adds columns, and
+  runs by itself on deploy.
+- New tests: `backend/tests/Feature/ProductStockTest.php`.
+- Cache-buster bumped to `?v=2026122806` on all pages.
+- Deployed: automatic on merge
+
 ## 2026-12-28 — Yara (delivery times in the dashboard, checkout calendar icon)
 - **Dashboard, Orders page: two new buttons.** "Mark a time full" closes times
   on one day (and shows how many orders each already has). "Delivery times"

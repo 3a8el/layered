@@ -35,6 +35,7 @@ class ProductController extends Controller
             'servings' => $product->servings,
             'outOfStock' => $product->is_out_of_stock,
             'fewLeft' => $product->is_few_left,
+            'stock' => $product->stock, // null = not counted
         ];
     }
 }

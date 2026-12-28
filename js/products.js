@@ -9,9 +9,20 @@
    offer all share the same request. */
 let productsRequest = null;
 
+/* How many of each product can still be ordered, by id. null, or missing
+   before the products load = no limit known. The API always checks too. */
+const stockLeft = {};
+
+function isAtStockLimit(id) {
+  return stockLeft[id] != null && getCartQty(id) >= stockLeft[id];
+}
+
 function getProducts() {
   if (!productsRequest) {
-    productsRequest = fetch(`${API_BASE}/products`).then(res => res.json());
+    productsRequest = fetch(`${API_BASE}/products`).then(res => res.json()).then(products => {
+      products.forEach(p => { stockLeft[p.id] = p.stock ?? null; });
+      return products;
+    });
     productsRequest.catch(() => { productsRequest = null; });
   }
   return productsRequest;
@@ -182,6 +193,17 @@ function createStockBadge(product) {
   return '';
 }
 
+/* Small note above the + when the cart already has all that's left. */
+function showStockNote(control, id) {
+  control.querySelector('.qty-control__note')?.remove();
+  const note = document.createElement('span');
+  note.className = 'qty-control__note';
+  note.setAttribute('role', 'status');
+  note.textContent = stockLeft[id] === 0 ? 'Sold out' : `Only ${stockLeft[id]} left`;
+  control.appendChild(note);
+  setTimeout(() => note.remove(), 2200);
+}
+
 function wireQtyButtons(root = document) {
   root.querySelectorAll('.qty-control:not(.qty-control--disabled)').forEach(control => {
     const minus = control.querySelector('.qty-btn--minus');
@@ -198,6 +220,10 @@ function wireQtyButtons(root = document) {
     };
 
     plus.addEventListener('click', () => {
+      if (isAtStockLimit(id)) {
+        showStockNote(control, id);
+        return;
+      }
       flyToCart(plus.querySelector('.qty-btn__face'), meta.image);
       setCartQty(id, getCartQty(id) + 1, meta);
       // Optional chaining: if the analytics script is ad-blocked or fails to

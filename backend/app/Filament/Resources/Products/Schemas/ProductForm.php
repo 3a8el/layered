@@ -120,9 +120,18 @@ class ProductForm
                 Toggle::make('is_active')
                     ->label('Active (visible on the storefront)')
                     ->default(true),
+                TextInput::make('stock')
+                    ->label('How many are available')
+                    ->integer()
+                    ->minValue(0)
+                    ->placeholder('Not counted')
+                    ->helperText('Every order takes from this number, and a cancelled order gives it back. At 0 it turns sold out by itself. Leave it empty for no limit.'),
                 Toggle::make('is_out_of_stock')
                     ->label('Out of stock')
-                    ->helperText('Stays on the menu with a "Sold out" badge, but can\'t be added to the cart.')
+                    ->helperText(fn (?Product $record): string => $record?->stock === 0
+                        ? 'On because 0 are available. Raise the number to put it back on sale.'
+                        : 'Stays on the menu with a "Sold out" badge, but can\'t be added to the cart.')
+                    ->disabled(fn (?Product $record): bool => $record?->stock === 0)
                     ->default(false),
                 Toggle::make('is_few_left')
                     ->label('Few left')

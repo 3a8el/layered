@@ -186,6 +186,9 @@ CHANGELOG.md           Shared human-readable log of changes (see above)
   left" badge) plus an `images` gallery. Products are managed in the dashboard,
   so **live product data is in the production database, not in git.**
   `ProductSeeder` is only the initial catalog.
+- **Stock**: `products.stock` is how many can still be ordered (null = not
+  counted). Orders take from it and cancelled ones give back; at 0 the product
+  turns out of stock by itself. See `Product::booted()` and `OrderItem`.
 - **Kitchen availability**: `Setting::kitchenAvailableFrom()` is a site-wide
   "kitchen is full until…" date, exposed at `GET /api/kitchen`.
 - **Delivery times**: the list offered every day and the ones marked full on a

@@ -131,7 +131,7 @@ async function renderCartOffer() {
   const picks = el.querySelector('.cart-offer__picks');
   if (!picks || picks.childElementCount) return;
 
-  const available = products.filter(p => isMiniProduct(p) && !p.outOfStock);
+  const available = products.filter(p => isMiniProduct(p) && !p.outOfStock && !isAtStockLimit(p.id));
   picks.innerHTML = available.map(createOfferPick).join('');
   picks.querySelectorAll('[data-pick]').forEach(btn => {
     const face = btn.querySelector('.qty-btn__face');

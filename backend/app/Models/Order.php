@@ -27,6 +27,28 @@ class Order extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // A cancelled order gives its trays back; un-cancelling takes them again.
+        static::updated(function (Order $order): void {
+            if (! $order->wasChanged('status')) {
+                return;
+            }
+            if ($order->status === 'cancelled') {
+                $order->items()->get()->each->returnStock();
+            } elseif ($order->getOriginal('status') === 'cancelled') {
+                $order->items()->get()->each->takeStock();
+            }
+        });
+
+        // Deleting an order that hasn't gone out does the same.
+        static::deleting(function (Order $order): void {
+            if ($order->status === 'preparing') {
+                $order->items()->get()->each->returnStock();
+            }
+        });
+    }
+
     /* 2+ minis = free delivery, in Alexandria, for orders of minis only.
        The storefront shows the same rule: hasFreeDelivery() in js/cart.js. */
     private const FREE_DELIVERY_MINIS = 2;
