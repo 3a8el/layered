@@ -9,6 +9,23 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-12-28 — Mohammad Alakel (Yara can edit; automatic deploys)
+- **Automatic deploys:** every push to `main` now deploys through a GitHub
+  Action (backend → composer if `composer.lock` changed → migrations → caches →
+  storefront → smoke test). It never deletes server files or touches
+  `.env`/`storage/`/`vendor/`. A manual run from the Actions tab is a dry run
+  by default. Uses its own SSH key (comment `layered-github-actions-deploy`
+  in the server's `authorized_keys`) and repo secrets `DEPLOY_*`.
+  (`.github/workflows/deploy.yml`)
+- Before switching on, a dry run of the same rules on the server showed 29
+  files differing only by line endings (CRLF vs LF), with no content
+  differences. The first run rewrites them with the repo's line endings.
+- `CLAUDE.md`: who's who (Mohammad = developer/approver, Yara = shop owner),
+  a "Working for Yara" section (always a branch + pull request, never deploy,
+  point her to the admin dashboard for content), and a rewritten deploy
+  section. `main` = live.
+- Deployed: n/a (takes effect once the `DEPLOY_*` secrets are added)
+
 ## 2026-12-28 — Mohammad Alakel (menu size tabs)
 - Menu page: new tab bar under "All Goodies" to switch between **The Full
   Table** (large trays) and **The Minis** (small trays). Each tab shows a

@@ -10,6 +10,49 @@ their own Claude Code.** Before changing anything, read and follow
 - Admin dashboard: https://api.layered-eg.com/admin
 - GitHub: https://github.com/3a8el/layered (branch `main`)
 
+**Who edits this repo**
+- **Mohammad** (GitHub `3a8el`): developer and repo owner. Reviews and
+  approves everyone else's changes.
+- **Yara**: the shop owner. She isn't a developer and works through Claude
+  Code. If you're working for her, follow "Working for Yara" below.
+- Anyone else: follow "Working for Yara" too (always a pull request).
+
+**Anything merged into `main` goes live automatically** (see "Deploying").
+`main` is the live site.
+
+---
+
+## Working for Yara (or anyone other than Mohammad)
+
+You can tell from `git config user.name`, the GitHub account, or simply by
+asking. Yara is not technical, so explain things in plain language and avoid
+jargon.
+
+1. **Never commit to `main` or push to it.** Start each change on a new
+   branch: `yara/<short-description>` (for example `yara/new-faq-question`).
+2. Make the change, check it (see "Checking your work" below), then commit
+   with a clear message and a CHANGELOG entry, as in section 3 below.
+3. Push the branch and **open a pull request** to `main`. Write its
+   description for Mohammad, who reviews it: what changed and why, which
+   pages are affected, how you checked it, and anything risky.
+4. Tell Yara in plain words what you changed, that it's waiting for
+   Mohammad's approval, and that it goes live automatically once he approves.
+   Give her the pull request link.
+5. **Never deploy or touch the server.** No SSH, no `.env`, no production
+   database, no running migrations against production. The deploy happens by
+   itself after approval.
+6. If she asks for something in the admin dashboard (prices, stock, "sold
+   out", "few left", the kitchen-full date, adding or editing products or
+   photos), don't change code. Tell her she can do it herself at
+   https://api.layered-eg.com/admin, and walk her through it.
+7. Backend changes (anything under `backend/`, especially new migrations)
+   need extra care. Say so clearly in the pull request.
+
+**Checking your work.** Read your diff back before committing. For visual
+changes, look at the page at desktop and phone widths if your environment can
+show it. If you can't check something, say so in the pull request rather than
+guessing.
+
 ---
 
 ## Working together (read this first, every session)
@@ -49,10 +92,13 @@ Also note anything the other person needs to know, such as new migrations,
 new `.env` keys, a changed API response shape, or a cache-buster bump.
 
 ### 4. Finish: push
+Mohammad's sessions push straight to `main`, which deploys it (see section 5):
 ```
 git pull --rebase origin main
 git push origin main
 ```
+Everyone else pushes their branch and opens a pull request instead (see
+"Working for Yara").
 If the rebase hits a conflict, resolve it by keeping **both** sides' intent. In
 `CHANGELOG.md`, keep both entries, newest first. Never resolve a conflict by
 taking one side wholesale without reading the other. If unsure, stop and ask
@@ -60,16 +106,24 @@ the user.
 
 Unpushed work is invisible to the other person. Push before ending the session.
 
-### 5. Deploying: be careful
-Deploys are manual uploads (see [DEPLOYMENT.md](DEPLOYMENT.md)). The frontend
-upload **overwrites every storefront file on the server** with your local copy.
-Deploying from an out-of-date checkout silently reverts the other person's live
-changes. Before any deploy:
-1. `git pull --rebase origin main`, and push your own commits.
-2. `git status` must be clean (everything committed).
-3. Only deploy when the user explicitly asks.
-4. Afterwards, record it in that day's CHANGELOG entry ("Deployed: …"), then
-   commit and push.
+### 5. Deploying: automatic
+Every push to `main` (except changes that only touch `*.md` or `docs/`) runs
+the GitHub Action [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
+It uploads changed backend files, runs `composer install` if `composer.lock`
+changed, runs migrations, refreshes the config/route caches, uploads changed
+storefront files, and checks the API responds. It never deletes files on the
+server and never touches `.env`, `storage/` or `vendor/`.
+
+So:
+- **Pushing or merging to `main` means going live.** Only do it when the
+  change is ready. Others use pull requests (see "Working for Yara").
+- After a push, check the run in the repo's **Actions** tab. A red ❌ means
+  the deploy stopped partway. Read the log and fix it, or tell the user.
+- In the CHANGELOG entry write "Deployed: automatic on merge" (or the date
+  you saw it succeed).
+- Manual deploys ([DEPLOYMENT.md](DEPLOYMENT.md)) are now only a fallback,
+  for example if the Action is broken. A manual run of the Action from the
+  Actions tab is a dry run by default. It lists what would change.
 
 ---
 
@@ -96,7 +150,8 @@ backend/               Laravel 13 + Filament 5 (PHP ^8.3)
   resources/views/emails  Branded order-confirmation / password-reset emails
 tools/                 Bundled Windows PHP + Composer for local dev (not deployed)
 docs/                  Guides (not deployed), e.g. order-tracker-sync.md
-DEPLOYMENT.md          Server details and the full deploy procedure
+.github/workflows/     deploy.yml: automatic deploy on every push to main
+DEPLOYMENT.md          Server details and the manual (fallback) deploy procedure
 CHANGELOG.md           Shared human-readable log of changes (see above)
 ```
 

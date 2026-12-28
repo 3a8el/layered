@@ -1,0 +1,115 @@
+# Deploys the site to the Hostinger server whenever changes land on `main`.
+#
+# Order: backend files -> composer (only if composer.lock changed) -> migrations
+# -> config/route cache -> storefront files -> smoke test.
+#
+# Safety:
+# - rsync only adds/updates files whose content changed. It never deletes
+#   anything on the server (no --delete), so server-only files such as
+#   layered-backend/.htaccess survive.
+# - Never touches backend .env, storage/ (uploaded photos, logs), vendor/,
+#   bootstrap/cache/*.php or the SQLite file.
+# - Docs (*.md, docs/), tools/, .claude/ and .github/ are never uploaded.
+#
+# Manual run: Actions tab -> "Deploy to production" -> Run workflow. A manual
+# run is a dry run by default (it only lists what would change). Untick
+# "dry run" to deploy for real.
+#
+# Secrets (repo Settings -> Secrets and variables -> Actions):
+#   DEPLOY_SSH_KEY      private key (its public half is in the server's ~/.ssh/authorized_keys)
+#   DEPLOY_KNOWN_HOSTS  the server's host key lines
+#   DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER
+
+name: Deploy to production
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run: only list what would change'
+        type: boolean
+        default: true
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE: domains/layered-eg.com/public_html
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host prod\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  ConnectTimeout 30\n' \
+            "$DEPLOY_HOST" "$DEPLOY_PORT" "$DEPLOY_USER" > ~/.ssh/config
+          ssh prod 'echo "Connected to $(hostname)"'
+
+      - name: Upload backend
+        run: |
+          DRY=""; [ "$DRY_RUN" = 1 ] && DRY="--dry-run" && echo "DRY RUN: nothing will be changed"
+          REMOTE_LOCK=$(ssh prod "md5sum $SITE/layered-backend/composer.lock 2>/dev/null | cut -d' ' -f1")
+          LOCAL_LOCK=$(md5sum backend/composer.lock | cut -d' ' -f1)
+          if [ "$REMOTE_LOCK" != "$LOCAL_LOCK" ]; then echo "COMPOSER_CHANGED=1" >> "$GITHUB_ENV"; fi
+          rsync -rlcz --chmod=D755,F644 --itemize-changes $DRY \
+            --exclude='/vendor/' \
+            --exclude='/.env' \
+            --exclude='/.env.*' \
+            --exclude='/storage/' \
+            --exclude='/bootstrap/cache/*.php' \
+            --exclude='/database/*.sqlite' \
+            --exclude='/public/storage' \
+            --exclude='/node_modules/' \
+            --exclude='/tests/' \
+            --exclude='*.md' \
+            backend/ "prod:$SITE/layered-backend/"
+
+      - name: Composer, migrations, caches
+        if: env.DRY_RUN != '1'
+        run: |
+          ssh prod "set -e
+            cd $SITE/layered-backend
+            if [ '${COMPOSER_CHANGED:-0}' = 1 ]; then composer install --no-dev --optimize-autoloader --no-interaction; fi
+            php artisan migrate --force
+            php artisan config:cache
+            php artisan route:cache"
+
+      - name: Upload storefront
+        run: |
+          DRY=""; [ "$DRY_RUN" = 1 ] && DRY="--dry-run"
+          rsync -rlcz --chmod=D755,F644 --itemize-changes $DRY \
+            --exclude='/backend/' \
+            --exclude='/tools/' \
+            --exclude='/docs/' \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/.claude/' \
+            --exclude='/.gitignore' \
+            --exclude='*.md' \
+            ./ "prod:$SITE/"
+
+      - name: Smoke test
+        if: env.DRY_RUN != '1'
+        run: |
+          ssh prod "curl -fsS -o /dev/null -w 'API products: %{http_code}\n' https://api.layered-eg.com/api/products && \
+                    curl -fsS -o /dev/null -A 'Mozilla/5.0' -w 'Storefront: %{http_code}\n' https://layered-eg.com/"
