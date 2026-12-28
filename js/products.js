@@ -5,9 +5,34 @@
    the exact same markup/behavior.
 ═══════════════════════════════════════════════════════ */
 
-async function getProducts() {
-  const res = await fetch(`${API_BASE}/products`);
-  return res.json();
+/* Fetched once per page: the menu, the product page and the cart's mini
+   offer all share the same request. */
+let productsRequest = null;
+
+function getProducts() {
+  if (!productsRequest) {
+    productsRequest = fetch(`${API_BASE}/products`).then(res => res.json());
+    productsRequest.catch(() => { productsRequest = null; });
+  }
+  return productsRequest;
+}
+
+/* ─── SIZES ───────────────────────────────────────────────
+   Each flavor is two products: the tray ("halawa") and its mini
+   ("mini-halawa"). The mini's slug is the tray's slug with "mini-" in
+   front; that's what pairs them for the size switch. */
+const MINI_PREFIX = 'mini-';
+
+function isMiniProduct(product) {
+  return product.size === 'mini';
+}
+
+function findMiniOf(tray, products) {
+  return products.find(p => isMiniProduct(p) && p.id === MINI_PREFIX + tray.id);
+}
+
+function findTrayOf(mini, products) {
+  return products.find(p => !isMiniProduct(p) && MINI_PREFIX + p.id === mini.id);
 }
 
 function formatShortDate(date) {
@@ -29,6 +54,7 @@ function createQtyControl(product) {
       data-name="${product.name}"
       data-price="${product.price}"
       data-image="${product.image}"
+      data-size="${product.size || 'full'}"
       data-last-order="${product.lastOrderTime || ''}"
       data-days-advance="${product.daysInAdvance || 1}">
       <button class="qty-btn qty-btn--minus" aria-label="Decrease"${disabled}>
@@ -48,7 +74,6 @@ function createMenuItem(product) {
   const article = document.createElement('article');
   article.className = 'menu-item';
   article.dataset.id = product.id;
-  article.dataset.size = product.size || 'full';
 
   const days = product.daysInAdvance;
 
@@ -144,6 +169,7 @@ function wireQtyButtons(root = document) {
       name: control.dataset.name,
       price: Number(control.dataset.price),
       image: control.dataset.image,
+      size: control.dataset.size,
       lastOrderTime: control.dataset.lastOrder,
       daysInAdvance: Number(control.dataset.daysAdvance) || 1,
     };
@@ -237,52 +263,10 @@ async function renderKitchenFullNotice(list) {
   list.before(notice);
 }
 
-/* ─── SIZE TABS ───────────────────────────────────────────
-   The Full Table (size "full", large trays) / The Minis ("mini", small
-   trays). Every card is rendered once; switching tabs just hides the
-   other size, so the qty buttons stay wired. A product's size is set in
-   the dashboard ("Menu tab"). */
-const TAB_DESCRIPTIONS = { full: 'serves 6-8', mini: 'just for you' };
-
-function fillMenuTabPrices(products) {
-  Object.keys(TAB_DESCRIPTIONS).forEach(size => {
-    const el = document.querySelector(`[data-tab-desc="${size}"]`);
-    if (!el) return;
-    const prices = products.filter(p => (p.size || 'full') === size).map(p => Number(p.price));
-    // The price part is its own span so phones can hide it (see style.css).
-    const extra = document.createElement('span');
-    extra.className = 'menu-tab__price';
-    extra.textContent = prices.length ? ` · from EGP ${Math.min(...prices)}` : ' · coming soon';
-    el.textContent = TAB_DESCRIPTIONS[size];
-    el.appendChild(extra);
-  });
-}
-
-function showMenuSize(size) {
-  document.querySelectorAll('.menu-tab').forEach(tab => {
-    const active = tab.dataset.size === size;
-    tab.classList.toggle('is-active', active);
-    tab.setAttribute('aria-selected', String(active));
-  });
-
-  let visible = 0;
-  document.querySelectorAll('.menu__list .menu-item').forEach(item => {
-    const show = item.dataset.size === size;
-    item.hidden = !show;
-    if (show) visible++;
-  });
-
-  const empty = document.querySelector('.menu__empty');
-  if (empty) empty.hidden = visible > 0;
-
-  // Hidden cards had no height, so scroll-triggered reveals need new positions.
-  if (window.ScrollTrigger) ScrollTrigger.refresh();
-}
-
-function wireMenuTabs() {
-  document.querySelectorAll('.menu-tab').forEach(tab => {
-    tab.addEventListener('click', () => showMenuSize(tab.dataset.size));
-  });
+/* One card per flavor. Minis are picked with the size switch on the flavor's
+   page, so they only get a card of their own if they have no tray. */
+function menuProducts(products) {
+  return products.filter(p => !isMiniProduct(p) || !findTrayOf(p, products));
 }
 
 async function renderMenu() {
@@ -291,11 +275,8 @@ async function renderMenu() {
 
   renderKitchenFullNotice(list);
   const products = await getProducts();
-  products.forEach(product => list.appendChild(createMenuItem(product)));
+  menuProducts(products).forEach(product => list.appendChild(createMenuItem(product)));
   wireMenuItemLinks();
-  fillMenuTabPrices(products);
-  wireMenuTabs();
-  showMenuSize('full');
   document.dispatchEvent(new CustomEvent('menu:rendered'));
 }
 

@@ -21,6 +21,34 @@ change, and is it live?" summary.
   `backend/app/Providers/Filament/AdminPanelProvider.php`)
 - No migrations, no `.env` changes. Deployed: automatic on push.
 
+## 2026-12-28 — Yara (mini size switch, free delivery on 2 minis, 9 PM cut-off)
+- **Size switch:** each flavor's page now switches between The Full Table and
+  The Mini (photo, price, text and related cards change with it). It replaces
+  the size tabs on the home menu, which shows one card per flavor again.
+  (`js/product.js`, `js/products.js`, `product.html`, `index.html`, `css/style.css`)
+- A mini is paired with its tray by slug: `mini-` + the tray's slug, so
+  `mini-creme`, `mini-halawa`, `mini-dolce`, `mini-pistachio`. No switch shows
+  until the mini exists and is active.
+- Trays show at most two photos, minis one.
+- **Free delivery on 2+ minis.** Orders of minis only: any tray in the cart, or
+  North Coast, pays the normal fee. The rule is in `Order::shippingFeeFor()`
+  and mirrored in `hasFreeDelivery()` in `js/cart.js`. Change both together.
+  (`backend/app/Models/Order.php`, `OrderController.php`, `js/cart.js`, `js/checkout.js`)
+- Cart: "One's lonely" / "Full bag" offer, and a larger cart panel, from Figma.
+  Checkout shows "free, on mama" and the deposit amount in EGP. The Shipping
+  Fees row now also updates for North Coast; it always said EGP 50 before.
+  (`js/cart-panel.js`, `checkout.html`)
+- Confirmation email: free delivery line, and minis no longer say "The Full
+  Table". Orders feed: mini flavor names. Dashboard: "Menu tab" is now "Size".
+- Last order is 9:00 PM in the footer, email and cart timer. Email Us goes to
+  hello@layered-eg.com (the old address's domain doesn't exist). The FAQ no
+  longer offers Cash on Delivery, which checkout doesn't have.
+- Tests for the delivery rule: `backend/tests/Feature/FreeMiniDeliveryTest.php`.
+- Cache-buster bumped to `?v=2026122802` on all pages. No migrations.
+- **When this goes live, in the dashboard:** set "Last order time" to 9:00 PM on
+  every product, and add or activate the four minis.
+- Deployed: automatic on merge
+
 ## 2026-12-28 — Mohammad Alakel (Yara can edit; automatic deploys)
 - **Automatic deploys:** every push to `main` now deploys through a GitHub
   Action (backend → composer if `composer.lock` changed → migrations → caches →

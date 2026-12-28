@@ -27,8 +27,19 @@ class Order extends Model
         ];
     }
 
-    public static function shippingFeeFor(?string $neighborhood): int
+    /* 2+ minis = free delivery, in Alexandria, for orders of minis only.
+       The storefront shows the same rule: hasFreeDelivery() in js/cart.js. */
+    private const FREE_DELIVERY_MINIS = 2;
+
+    /**
+     * @param  int  $minisOnlyCount  How many minis are in the order, or 0 if it has any tray.
+     */
+    public static function shippingFeeFor(?string $neighborhood, int $minisOnlyCount = 0): int
     {
+        if ($neighborhood !== 'North Coast' && $minisOnlyCount >= self::FREE_DELIVERY_MINIS) {
+            return 0;
+        }
+
         return $neighborhood === 'North Coast' ? self::NORTH_COAST_SHIPPING_FEE : self::SHIPPING_FEE;
     }
 

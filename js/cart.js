@@ -133,6 +133,25 @@ function getMinDeliveryDate() {
   return kitchenFrom && kitchenFrom > date ? kitchenFrom : date;
 }
 
+/* ─── FREE DELIVERY ON MINIS ──────────────────────────────
+   2 or more minis = free delivery. Minis only: a cart with a tray in it
+   pays normal delivery, and so does North Coast. The backend decides what
+   is really charged, in Order::shippingFeeFor(). Keep the two the same. */
+const FREE_DELIVERY_MINIS = 2;
+
+function isMiniItem(item) {
+  return item.size === 'mini';
+}
+
+function getMinisOnlyCount() {
+  const items = getCartItems();
+  return items.every(isMiniItem) ? getCartCount() : 0;
+}
+
+function hasFreeDelivery(neighborhood = '') {
+  return neighborhood !== 'North Coast' && getMinisOnlyCount() >= FREE_DELIVERY_MINIS;
+}
+
 /* Keeps the small badge on the navbar cart icon in sync everywhere. */
 function syncCartBadge() {
   const badge = document.getElementById('cartBadge');

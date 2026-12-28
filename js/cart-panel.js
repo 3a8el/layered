@@ -51,6 +51,107 @@ function updateCartCountdown() {
   cartCountdownInterval = setInterval(tick, 1000);
 }
 
+/* ─── MINI OFFER ──────────────────────────────────────────
+   "One's lonely" with one mini in the cart, "Full bag" from two. Hidden
+   when the cart is empty or has a tray in it (see hasFreeDelivery()). */
+function getCartOfferEl() {
+  let el = document.getElementById('cartOffer');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'cartOffer';
+    el.className = 'cart-offer';
+    document.getElementById('cartItems').after(el);
+  }
+  return el;
+}
+
+function createOfferBag(minis) {
+  const slots = [0, 1].map(i => minis[i]
+    ? `<img src="${minis[i].image}" alt="" class="cart-offer__slot" />`
+    : `<div class="cart-offer__slot cart-offer__slot--empty">
+         <span class="cart-offer__slot-plus"></span>
+         your pick
+       </div>`);
+  return `
+    <div class="cart-offer__bag" aria-hidden="true">
+      <div class="cart-offer__handle"></div>
+      <div class="cart-offer__bag-body">
+        <div class="cart-offer__slots">${slots.join('')}</div>
+        <img src="assets/icons/Layered-Primary-Logo.svg" alt="" class="cart-offer__logo" />
+      </div>
+    </div>
+  `;
+}
+
+function createOfferPick(mini) {
+  return `
+    <div class="cart-offer__pick">
+      <img src="${mini.image}" alt="" class="cart-offer__pick-img" />
+      <div class="cart-offer__pick-info">
+        <span class="cart-offer__pick-name">${mini.name.replace(/^mini\s+/i, '')}</span>
+        <span class="cart-offer__pick-price">EGP ${mini.price}</span>
+      </div>
+      <button type="button" class="qty-btn qty-btn--plus" data-pick="${mini.id}" aria-label="Add ${mini.name}">
+        <div class="qty-btn__face"><span class="qty-icon qty-icon--plus"></span></div>
+        <div class="qty-btn__base"></div>
+      </button>
+    </div>
+  `;
+}
+
+async function renderCartOffer() {
+  const el = getCartOfferEl();
+  const count = getMinisOnlyCount();
+  el.classList.toggle('is-visible', count > 0);
+  if (!count) {
+    el.innerHTML = '';
+    return;
+  }
+
+  // One entry per mini, so 2 of the same flavor fill both slots.
+  const minis = getCartItems().flatMap(item => Array(item.qty).fill(item));
+  const full = hasFreeDelivery();
+
+  el.innerHTML = `
+    ${createOfferBag(minis)}
+    <div class="cart-offer__content">
+      <div role="status">
+        <h4 class="cart-offer__title">${full ? 'Full bag. Free delivery, from Mama.' : 'One’s lonely.'}</h4>
+        <p class="cart-offer__line">${full
+          ? 'sharing is optional.'
+          : 'one more mini = <strong>free delivery</strong>. (mama’s paying, shh)'}</p>
+      </div>
+      ${full ? '' : '<div class="cart-offer__picks"></div>'}
+    </div>
+  `;
+  if (full) return;
+
+  const products = await getProducts().catch(() => []);
+  // The cart may have changed while the products were loading.
+  const picks = el.querySelector('.cart-offer__picks');
+  if (!picks || picks.childElementCount) return;
+
+  const available = products.filter(p => isMiniProduct(p) && !p.outOfStock);
+  picks.innerHTML = available.map(createOfferPick).join('');
+  picks.querySelectorAll('[data-pick]').forEach(btn => {
+    const face = btn.querySelector('.qty-btn__face');
+    gsap.set(face, { y: QTY_REST });
+    attachPress(btn, face, QTY_REST);
+    btn.addEventListener('click', () => {
+      const mini = available.find(p => p.id === btn.dataset.pick);
+      setCartQty(mini.id, getCartQty(mini.id) + 1, {
+        name: mini.name,
+        price: mini.price,
+        image: mini.image,
+        size: mini.size,
+        lastOrderTime: mini.lastOrderTime,
+        daysInAdvance: mini.daysInAdvance || 1,
+      });
+      window.umami?.track('add_to_cart', { product: mini.name, price: mini.price, source: 'mini_offer' });
+    });
+  });
+}
+
 function renderCartPanel() {
   const items    = getCartItems();
   const count    = getCartCount();
@@ -88,6 +189,11 @@ function renderCartPanel() {
     wireQtyButtons(list);
   }
 
+  renderCartOffer();
+  document.querySelector('.cart-panel__shipping-note').textContent = hasFreeDelivery()
+    ? 'Free delivery, on mama'
+    : 'Shipping fees calculated at checkout';
+
   // Always visible, even for an empty cart -- see updateCartCountdown()'s
   // fallback for what it counts down to in that case.
   updateCartCountdown();
@@ -114,7 +220,7 @@ function positionCartPanel() {
    flashing a scrollbar open for the duration of the animation. Re-
    triggered on every open, not just the first. */
 function animateCartPanelContents(panel) {
-  const pieces = panel.querySelectorAll('.cart-panel__header, .cart-item, .cart-panel__empty, .cart-panel__timer, .cart-panel__footer');
+  const pieces = panel.querySelectorAll('.cart-panel__header, .cart-item, .cart-panel__empty, .cart-offer, .cart-panel__timer, .cart-panel__footer');
   gsap.set(pieces, { scale: 0.5, opacity: 0 });
   gsap.to(pieces, {
     scale: 1, opacity: 1, duration: 0.35, ease: 'power2.out',

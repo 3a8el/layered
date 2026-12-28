@@ -2,6 +2,7 @@
    LAYERED — product.js
    Single product page: reads ?id= from the URL, renders
    the product hero + related products, wires the tabs.
+   A flavor with a mini gets a size switch in the hero.
    Reuses getProducts()/createMenuItem()/wireQtyButtons()/
    revealMenuItems()/wireMenuItemLinks() from products.js.
 ═══════════════════════════════════════════════════════ */
@@ -10,22 +11,47 @@ function getProductIdFromUrl() {
   return new URLSearchParams(window.location.search).get('id');
 }
 
-function renderProductHero(product) {
-  document.title = `Layered — ${product.name}`;
-  document.getElementById('breadcrumbCurrent').textContent = product.name;
+/* ─── SIZE SWITCH (The Full Table / The Mini) ─────────── */
+function createSizeSwitch(product, sizes) {
+  const option = (size, label) => {
+    const active = sizes[size] === product;
+    return `
+      <button type="button" class="size-switch__btn${active ? ' is-active' : ''}" data-size="${size}" aria-pressed="${active}">
+        <span class="size-switch__face">
+          <span class="size-switch__label">${label}</span>
+          <span class="size-switch__servings">${sizes[size].servings}</span>
+        </span>
+      </button>
+    `;
+  };
+  return `
+    <div class="size-switch" role="group" aria-label="Size">
+      ${option('full', 'The Full Table')}
+      ${option('mini', 'The Mini')}
+    </div>
+  `;
+}
+
+function renderProductHero(product, sizes) {
+  // Both sizes share one page under the flavor's name.
+  const flavorName = (sizes.full || product).name;
+  document.title = `Layered — ${flavorName}`;
+  document.getElementById('breadcrumbCurrent').textContent = flavorName;
 
   const days = product.daysInAdvance;
   const hero = document.getElementById('productHero');
 
-  // The main image is always shown first; any extra gallery photos follow
-  // as thumbnails. Products without extras just render a plain image, no
-  // thumbnail strip.
-  const galleryImages = [product.image, ...(product.images || [])];
+  // Trays show two photos: the main image, then the first gallery photo as a
+  // second thumbnail. Minis show their main image only, no thumbnail strip.
+  const galleryImages = isMiniProduct(product)
+    ? [product.image]
+    : [product.image, ...(product.images || [])].slice(0, 2);
+  const hasSwitch = Boolean(sizes.full && sizes.mini);
 
   hero.innerHTML = `
     <div class="product-hero__media">
       <div class="product-hero__img-wrap">
-        <img src="${product.image}" alt="${product.name}" class="product-hero__img" id="productHeroImg" />
+        <img src="${product.image}" alt="${product.name}" class="product-hero__img${galleryImages.length > 1 ? '' : ' product-hero__img--single'}" id="productHeroImg" />
         ${createStockBadge(product)}
       </div>
       ${galleryImages.length > 1 ? `
@@ -39,7 +65,8 @@ function renderProductHero(product) {
       ` : ''}
     </div>
     <div class="product-hero__info">
-      <h1 class="product-hero__name">${product.name}</h1>
+      <h1 class="product-hero__name">${flavorName}</h1>
+      ${hasSwitch ? createSizeSwitch(product, sizes) : ''}
       <p class="product-hero__desc">${product.description}</p>
       <p class="product-hero__allergens">* Allergens: ${product.allergens}.</p>
 
@@ -52,10 +79,11 @@ function renderProductHero(product) {
           <img src="assets/icons/clock-icon.svg" alt="" class="tag__icon" />
           Last Order ${product.lastOrderTime}
         </span>
+        ${hasSwitch ? '' : `
         <span class="tag">
           <img src="assets/icons/serving-icon.svg" alt="" class="tag__icon" />
           ${product.servings}
-        </span>
+        </span>`}
       </div>
 
       <div class="product-hero__footer">
@@ -66,6 +94,7 @@ function renderProductHero(product) {
     </div>
   `;
 
+  clearInterval(galleryTimer);
   if (galleryImages.length > 1) {
     initProductGallery(hero, galleryImages.length);
   }
@@ -87,12 +116,12 @@ function switchGalleryImage(mainImg, newSrc) {
 }
 
 const GALLERY_AUTOPLAY_MS = 3500;
+let galleryTimer = null; // shared, so switching size stops the old gallery
 
 function initProductGallery(hero, count) {
   const mainImg = hero.querySelector('#productHeroImg');
   const thumbs = [...hero.querySelectorAll('.product-hero__thumb')];
   let index = 0;
-  let timer = null;
 
   const goTo = (i) => {
     index = i;
@@ -104,8 +133,8 @@ function initProductGallery(hero, count) {
   // Restarted on every manual click too, so autoplay doesn't immediately
   // yank the image away right after someone picks one on purpose.
   const restartAutoplay = () => {
-    clearInterval(timer);
-    timer = setInterval(() => goTo((index + 1) % count), GALLERY_AUTOPLAY_MS);
+    clearInterval(galleryTimer);
+    galleryTimer = setInterval(() => goTo((index + 1) % count), GALLERY_AUTOPLAY_MS);
   };
 
   thumbs.forEach((thumb, i) => {
@@ -118,11 +147,24 @@ function initProductGallery(hero, count) {
   restartAutoplay();
 }
 
-function renderRelatedProducts(allProducts, currentId) {
+/* Related cards stay in the size being looked at: trays next to a tray,
+   minis next to a mini. */
+function renderRelatedProducts(allProducts, product) {
   const grid = document.getElementById('relatedGrid');
-  const related = allProducts.filter(p => p.id !== currentId).slice(0, 3);
-  related.forEach(product => grid.appendChild(createMenuItem(product)));
+  const related = allProducts
+    .filter(p => p.id !== product.id && isMiniProduct(p) === isMiniProduct(product))
+    .slice(0, 3);
+  grid.innerHTML = '';
+  related.forEach(item => grid.appendChild(createMenuItem(item)));
+  document.querySelector('.related').hidden = related.length === 0;
   wireMenuItemLinks(grid);
+}
+
+/* Parts of the tabs' text that differ between the tray and the mini. */
+function showSizeCopy(size) {
+  document.querySelectorAll('[data-size-copy]').forEach(el => {
+    el.hidden = el.dataset.sizeCopy !== size;
+  });
 }
 
 /* Same 3D press feel as attachPress() (nav/qty buttons), but the
@@ -176,16 +218,44 @@ function revealProductPage() {
   });
 }
 
+/* Draws everything that depends on the size. Runs on load and again on
+   every switch; the tabs keep whichever one is open. */
+function showProduct(product, sizes, products) {
+  const hero = document.getElementById('productHero');
+  const grid = document.getElementById('relatedGrid');
+
+  renderProductHero(product, sizes);
+  renderRelatedProducts(products, product);
+  showSizeCopy(isMiniProduct(product) ? 'mini' : 'full');
+  wireQtyButtons(hero);
+  wireQtyButtons(grid);
+
+  hero.querySelectorAll('.size-switch__btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const next = sizes[btn.dataset.size];
+      if (next === product) return;
+      showProduct(next, sizes, products);
+      // Keeps the chosen size on refresh, back and shared links.
+      history.replaceState(null, '', `?id=${next.id}`);
+      hero.querySelector(`.size-switch__btn[data-size="${btn.dataset.size}"]`).focus({ preventScroll: true });
+      window.umami?.track('switch_size', { product: next.name, size: btn.dataset.size });
+      ScrollTrigger.refresh();
+    });
+  });
+}
+
 async function initProductPage() {
   const id = getProductIdFromUrl();
   const products = await getProducts();
-  const product = products.find(p => p.id === id) || products[0];
+  const product = products.find(p => p.id === id) || menuProducts(products)[0];
 
-  renderProductHero(product);
-  renderRelatedProducts(products, product.id);
+  const sizes = isMiniProduct(product)
+    ? { full: findTrayOf(product, products), mini: product }
+    : { full: product, mini: findMiniOf(product, products) };
+
+  showProduct(product, sizes, products);
   wireTabs();
 
-  wireQtyButtons();
   revealMenuItems();
   revealProductPage();
   ScrollTrigger.refresh();

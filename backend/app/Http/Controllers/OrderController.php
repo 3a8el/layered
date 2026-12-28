@@ -65,7 +65,10 @@ class OrderController extends Controller
         }
 
         $subtotal = collect($data['items'])->sum(fn ($item) => $products[$item['slug']]->price * $item['quantity']);
-        $shippingFee = Order::shippingFeeFor($data['neighborhood']);
+        $minisOnlyCount = $products->every(fn (Product $product) => $product->size === 'mini')
+            ? (int) collect($data['items'])->sum('quantity')
+            : 0;
+        $shippingFee = Order::shippingFeeFor($data['neighborhood'], $minisOnlyCount);
         $total = $subtotal + $shippingFee;
 
         $order = DB::transaction(function () use ($data, $subtotal, $shippingFee, $total, $products) {
@@ -100,7 +103,7 @@ class OrderController extends Controller
             return $order;
         });
 
-        $order->load(['items', 'user']);
+        $order->load(['items.product', 'user']);
 
         // A failed send shouldn't fail the order itself -- the order is
         // already placed and paid for, the email is just a nice-to-have.

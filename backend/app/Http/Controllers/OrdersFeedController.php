@@ -28,6 +28,10 @@ class OrdersFeedController extends Controller
         'halawa' => 'Halawa',
         'dolce' => 'Dulce de Leche',
         'pistachio' => 'Pistachio',
+        'mini-creme' => 'Mini Crème',
+        'mini-halawa' => 'Mini Halawa',
+        'mini-dolce' => 'Mini Dulce de Leche',
+        'mini-pistachio' => 'Mini Pistachio',
     ];
 
     /* What the tracker assumes for delivery. It adds 50 EGP on its own. */

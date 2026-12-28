@@ -59,16 +59,16 @@ class ProductForm
                 TextInput::make('slug')
                     ->required()
                     ->unique(ignoreRecord: true)
-                    ->helperText('Used in the product URL — must be unique.'),
+                    ->helperText('Used in the product URL — must be unique. For a mini, use the tray\'s slug with "mini-" in front (e.g. mini-halawa).'),
                 Select::make('size')
-                    ->label('Menu tab')
+                    ->label('Size')
                     ->options([
                         'full' => 'The Full Table (large tray)',
-                        'mini' => 'The Minis (small tray)',
+                        'mini' => 'The Mini (single serving)',
                     ])
                     ->default('full')
                     ->required()
-                    ->helperText('Which tab this product shows under on the menu.'),
+                    ->helperText('Minis show on their tray\'s page, under the size switch.'),
                 TextInput::make('price')
                     ->required()
                     ->numeric()

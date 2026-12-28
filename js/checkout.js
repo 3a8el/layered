@@ -8,10 +8,11 @@
 const SHIPPING_FEE = 50;
 const NORTH_COAST_SHIPPING_FEE = 250;
 
-// Mirrors OrderController::shippingFeeFor() on the backend, which is the
+// Mirrors Order::shippingFeeFor() on the backend, which is the
 // actual authority on what gets charged -- this is just for showing the
 // right number in the summary before the order is submitted.
 function shippingFeeFor(neighborhood) {
+  if (hasFreeDelivery(neighborhood)) return 0;
   return neighborhood === 'North Coast' ? NORTH_COAST_SHIPPING_FEE : SHIPPING_FEE;
 }
 
@@ -37,11 +38,26 @@ function renderOrderSummary() {
   });
 
   const subtotal = getCartTotal();
-  const shippingFee = shippingFeeFor(document.getElementById('neighborhood').value);
+  const neighborhood = document.getElementById('neighborhood').value;
+  const shippingFee = shippingFeeFor(neighborhood);
+  const isFree = shippingFee === 0;
+  // Free in Alexandria, but not here: say why, since the cart promised it.
+  const missedFree = !isFree && hasFreeDelivery();
   const total = subtotal + shippingFee;
 
   document.getElementById('summarySubtotal').textContent = `${subtotal.toLocaleString()} EGP`;
-  document.getElementById('summaryDelivery').textContent = `EGP ${shippingFee}`;
+  const feeText = isFree ? 'free, on mama' : `EGP ${shippingFee}`;
+  document.getElementById('summaryDelivery').textContent = feeText;
+  document.getElementById('summaryDelivery').classList.toggle('is-free', isFree);
+  document.getElementById('shippingFeeLabel').textContent = isFree ? 'Delivery' : 'Shipping Fees';
+  document.getElementById('shippingFeeDisplay').textContent = feeText;
+  document.getElementById('summaryNote').textContent = isFree
+    ? 'free delivery included'
+    : missedFree
+      ? 'Free delivery on minis is for Alexandria only'
+      : 'Including shipping fees';
+  // Same rounding as the confirmation page and email.
+  document.getElementById('depositAmount').textContent = ` (EGP ${Math.round(total * 0.5).toLocaleString()})`;
   document.getElementById('summaryTotal').textContent = `EGP ${total.toLocaleString()}`;
 }
 

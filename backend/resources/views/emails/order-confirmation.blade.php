@@ -87,7 +87,7 @@ EGP {{ number_format($item->line_total) }}
 </tr>
 <tr>
 <td style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#6E142A; font-size:14px; padding-bottom:8px;">Delivery</td>
-<td align="right" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#6E142A; font-size:14px; font-weight:700; padding-bottom:8px;">EGP {{ number_format($order->shipping_fee) }}</td>
+<td align="right" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#6E142A; font-size:14px; font-weight:700; padding-bottom:8px;">{{ $order->shipping_fee ? 'EGP '.number_format($order->shipping_fee) : 'Free, on mama' }}</td>
 </tr>
 <tr>
 <td style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#6E142A; font-size:16px; font-weight:800; text-transform:uppercase; padding-top:4px;">Total</td>
@@ -95,7 +95,11 @@ EGP {{ number_format($item->line_total) }}
 </tr>
 <tr>
 <td colspan="2" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:rgba(110,20,42,0.7); font-size:12px; line-height:1.5; padding-top:16px;">
-Every order arrives in The Full Table &mdash; tray, cutter, plates, and spoons. Nothing missing.
+@if ($order->items->every(fn ($item) => $item->product?->size === 'mini'))
+Every mini arrives in its own box, just for you.
+@else
+Every tray arrives in The Full Table &mdash; tray, cutter, plates, and spoons. Nothing missing.
+@endif
 </td>
 </tr>
 </table>
