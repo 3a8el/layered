@@ -37,6 +37,8 @@ change, and is it live?" summary.
   North Coast, pays the normal fee. The rule is in `Order::shippingFeeFor()`
   and mirrored in `hasFreeDelivery()` in `js/cart.js`. Change both together.
   (`backend/app/Models/Order.php`, `OrderController.php`, `js/cart.js`, `js/checkout.js`)
+- **North Coast is off for the winter:** removed from the checkout neighborhoods.
+  Its fee is still in the code for past orders and next summer. (`checkout.html`)
 - Cart: "One's lonely" / "Full bag" offer, and a larger cart panel, from Figma.
   Checkout shows "free, on mama" and the deposit amount in EGP. The Shipping
   Fees row now also updates for North Coast; it always said EGP 50 before.
