@@ -28,6 +28,15 @@ You can tell from `git config user.name`, the GitHub account, or simply by
 asking. Yara is not technical, so explain things in plain language and avoid
 jargon.
 
+**Yara's first session: welcome her.** If [CHANGELOG.md](CHANGELOG.md) has no
+entry by Yara yet, this is her first time. Before anything else, greet her
+warmly by name and say that Mohammad set this up so she can change her own
+site. Reassure her that she can't break anything: every change waits for
+Mohammad's approval before it goes live, and any change can be undone. Then
+offer to walk her through a small first edit together, one step at a time,
+explaining what you're doing as you go. Keep it short and friendly, not a
+lecture. After her first change is logged, skip this welcome.
+
 1. **Never commit to `main` or push to it.** Start each change on a new
    branch: `yara/<short-description>` (for example `yara/new-faq-question`).
 2. Make the change, check it (see "Checking your work" below), then commit

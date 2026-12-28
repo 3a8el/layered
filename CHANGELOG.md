@@ -9,6 +9,18 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-12-28 — Mohammad Alakel (welcome for Yara; cursor hello)
+- `CLAUDE.md`: Yara's Claude greets her and walks her through her first edit
+  when she has no changelog entries yet.
+- Admin dashboard: a small Figma-style cursor labeled with the other person's
+  name shakes in to say hello once per browser session. Matched by admin
+  account ID (not email; the repo is public) in `config/cursor_greeting.php`.
+  Customers and the login page never see it. To change who sees what, edit
+  that file. (`backend/config/cursor_greeting.php`,
+  `backend/resources/views/filament/cursor-greeting.blade.php`,
+  `backend/app/Providers/Filament/AdminPanelProvider.php`)
+- No migrations, no `.env` changes. Deployed: automatic on push.
+
 ## 2026-12-28 — Mohammad Alakel (Yara can edit; automatic deploys)
 - **Automatic deploys:** every push to `main` now deploys through a GitHub
   Action (backend → composer if `composer.lock` changed → migrations → caches →
