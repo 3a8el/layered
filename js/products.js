@@ -70,7 +70,24 @@ function createQtyControl(product) {
   `;
 }
 
-function createMenuItem(product) {
+/* Menu cards list both sizes of a flavor. The mini's tag is a link that opens
+   the flavor's page with The Mini already chosen. */
+function createSizeTags(tray, mini) {
+  // Phones drop the word "servings" so both sizes fit on one row.
+  const servings = tray.servings.replace(/\s*servings?$/i, '<span class="tag__unit">$&</span>');
+  return `
+          <span class="tag">
+            <img src="assets/icons/serving-icon.svg" alt="" class="tag__icon" />
+            <span><strong>Full Table</strong> &middot; ${servings}</span>
+          </span>
+          <a class="tag tag--mini" href="product?id=${mini.id}">
+            <img src="assets/icons/serving-icon.svg" alt="" class="tag__icon" />
+            <span><strong>Mini</strong> &middot; ${mini.servings}</span>
+          </a>`;
+}
+
+/* Pass `mini` to show both sizes on the card (the home menu does). */
+function createMenuItem(product, mini) {
   const article = document.createElement('article');
   article.className = 'menu-item';
   article.dataset.id = product.id;
@@ -90,15 +107,16 @@ function createMenuItem(product) {
           <p class="menu-item__desc">${product.description}</p>
         </div>
 
-        <div class="menu-item__tags">
+        <div class="menu-item__tags${mini ? ' menu-item__tags--sizes' : ''}">
           <span class="tag">
             <img src="assets/icons/calendar-icon.svg" alt="" class="tag__icon" />
             ${days} day${days > 1 ? 's' : ''} in advance
           </span>
+          ${mini ? createSizeTags(product, mini) : `
           <span class="tag">
             <img src="assets/icons/serving-icon.svg" alt="" class="tag__icon" />
             ${product.servings}
-          </span>
+          </span>`}
           <span class="tag tag--wide">
             <img src="assets/icons/clock-icon.svg" alt="" class="tag__icon" />
             Last Order ${product.lastOrderTime}
@@ -224,7 +242,7 @@ function revealMenuItems(root = document) {
 function wireMenuItemLinks(root = document) {
   root.querySelectorAll('.menu-item').forEach(item => {
     item.addEventListener('click', (e) => {
-      if (e.target.closest('.menu-item__qty')) return;
+      if (e.target.closest('.menu-item__qty, .tag--mini')) return;
       window.location.href = `product?id=${item.dataset.id}`;
     });
   });
@@ -275,7 +293,7 @@ async function renderMenu() {
 
   renderKitchenFullNotice(list);
   const products = await getProducts();
-  menuProducts(products).forEach(product => list.appendChild(createMenuItem(product)));
+  menuProducts(products).forEach(product => list.appendChild(createMenuItem(product, findMiniOf(product, products))));
   wireMenuItemLinks();
   document.dispatchEvent(new CustomEvent('menu:rendered'));
 }

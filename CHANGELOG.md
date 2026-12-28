@@ -26,6 +26,8 @@ change, and is it live?" summary.
   The Mini (photo, price, text and related cards change with it). It replaces
   the size tabs on the home menu, which shows one card per flavor again.
   (`js/product.js`, `js/products.js`, `product.html`, `index.html`, `css/style.css`)
+- Menu cards show a tag per size (Full Table · 6-8 servings, Mini · 1 serving).
+  The Mini tag opens the flavor with the mini chosen. (`js/products.js`, `css/style.css`)
 - A mini is paired with its tray by slug: `mini-` + the tray's slug, so
   `mini-creme`, `mini-halawa`, `mini-dolce`, `mini-pistachio`. No switch shows
   until the mini exists and is active.
