@@ -1143,8 +1143,8 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
 .product-hero__allergens {
   font-family: 'Montserrat', sans-serif;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 400;
+  font-size: 13px;
   line-height: 170%;
   color: #6E142A;
   margin-top: -4px; /* offsets the 16px parent gap down to 12px */

@@ -15,11 +15,16 @@ change, and is it live?" summary.
   uses the new slugs. Image file names keep "dolce", since products point to them.
 - **Product text, changed by migration** so it goes out with the slugs:
   "Créme" → "Crème", and allergens now include eggs (in every biscuit) and
-  sesame for halawa (tahini). Only the old standard line is replaced.
+  sesame for halawa (tahini). Only the old standard line is replaced. The line
+  on the product page is smaller and no longer bold.
 - **New emails:** the customer gets one when an order is switched to Cancelled,
   and the shop gets one for every new website order. The shop's address is set
   with the new "Order alerts" button on the Orders page.
   (`app/Mail/OrderCancelledMail.php`, `app/Mail/NewOrderAlertMail.php`)
+- **All emails use the site's fonts.** Titles are pictures of the text in
+  Brodaers, since Gmail ignores custom fonts (`emails/title.blade.php`,
+  `assets/images/email/`). The rest is Montserrat where the mail app allows it.
+  Emails also fit phone screens now; they were 600px wide.
 - **"Keep me in the loop" is saved** now, as "Wants updates" on the Users page.
 - **New page: `/policies`** (refunds + privacy), linked from every footer and
   from checkout. (`policies.html`)
@@ -37,7 +42,7 @@ change, and is it live?" summary.
 - **Two new migrations** (`..._230000_rename_dolce...`, `..._231000_add_wants_updates...`).
   Both run by themselves on deploy. No new `.env` keys.
 - New tests: `backend/tests/Feature/OrderEmailsTest.php`.
-- Cache-buster bumped to `?v=2026122807` on all pages.
+- Cache-buster bumped to `?v=2026122808` on all pages.
 - Deployed: automatic on merge
 
 ## 2026-12-28 — Yara (number available per product, sells out by itself)

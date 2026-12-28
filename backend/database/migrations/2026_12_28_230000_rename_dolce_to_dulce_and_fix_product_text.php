@@ -29,9 +29,9 @@ return new class extends Migration
 
         $old = 'contains dairy, nuts and gluten';
         DB::table('products')->where('allergens', $old)->whereIn('slug', ['halawa', 'mini-halawa'])
-            ->update(['allergens' => 'contains dairy, eggs, nuts, sesame and gluten']);
+            ->update(['allergens' => 'gluten, dairy, egg, nuts and sesame']);
         DB::table('products')->where('allergens', $old)
-            ->update(['allergens' => 'contains dairy, eggs, nuts and gluten']);
+            ->update(['allergens' => 'gluten, dairy, egg and nuts']);
     }
 
     public function down(): void

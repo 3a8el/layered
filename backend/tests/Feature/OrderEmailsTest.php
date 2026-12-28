@@ -116,8 +116,8 @@ class OrderEmailsTest extends TestCase
         $products = Product::all()->keyBy('slug');
         $this->assertEqualsCanonicalizing(['dulce', 'mini-dulce', 'creme', 'mini-halawa', 'pistachio'], $products->keys()->all());
         $this->assertSame('Layered Crème', $products['creme']->name);
-        $this->assertSame('contains dairy, eggs, nuts and gluten', $products['dulce']->allergens);
-        $this->assertSame('contains dairy, eggs, nuts, sesame and gluten', $products['mini-halawa']->allergens);
+        $this->assertSame('gluten, dairy, egg and nuts', $products['dulce']->allergens);
+        $this->assertSame('gluten, dairy, egg, nuts and sesame', $products['mini-halawa']->allergens);
         $this->assertSame('custom', $products['pistachio']->allergens);
     }
 }
