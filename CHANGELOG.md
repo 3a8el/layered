@@ -14,7 +14,8 @@ change, and is it live?" summary.
   Table** (large trays) and **The Minis** (small trays). Each tab shows a
   thumbnail and "from EGP …", taken from the cheapest product in that size, or
   "coming soon" when there are none. The Minis tab shows a "coming soon" note
-  until minis are added.
+  until minis are added. On phones (≤480px) the tabs are text-only and
+  centered (no picture, no price), 72px tall with 16px corners.
   (`index.html`, `css/style.css`, `js/products.js`,
   `assets/images/menu-tab-full-table.png`, `assets/images/menu-tab-minis.png`)
 - Products now have a size (`full` / `mini`), set in the dashboard as "Menu

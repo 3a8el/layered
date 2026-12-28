@@ -249,9 +249,12 @@ function fillMenuTabPrices(products) {
     const el = document.querySelector(`[data-tab-desc="${size}"]`);
     if (!el) return;
     const prices = products.filter(p => (p.size || 'full') === size).map(p => Number(p.price));
-    el.textContent = prices.length
-      ? `${TAB_DESCRIPTIONS[size]} · from EGP ${Math.min(...prices)}`
-      : `${TAB_DESCRIPTIONS[size]} · coming soon`;
+    // The price part is its own span so phones can hide it (see style.css).
+    const extra = document.createElement('span');
+    extra.className = 'menu-tab__price';
+    extra.textContent = prices.length ? ` · from EGP ${Math.min(...prices)}` : ' · coming soon';
+    el.textContent = TAB_DESCRIPTIONS[size];
+    el.appendChild(extra);
   });
 }
 
