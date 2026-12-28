@@ -531,14 +531,24 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
 
 .tag strong { font-weight: 700; }
 
-/* Filled like the chosen size in the size switch: this one can be clicked. */
+/* A link to the mini. Not filled at rest: next to the tray's price it would
+   look like the mini is the size being bought. */
 .tag--mini {
-  background: #FCDBDC;
   text-decoration: none;
   transition: background 0.2s ease;
 }
 
-.tag--mini:hover { background: #FAC9CA; }
+.tag--mini:hover { background: #FCDBDC; }
+
+.tag--mini::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  margin: 0 2px;
+  border: solid #F48486;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
 
 .tag--mini:focus-visible {
   outline: 2px solid #F48486;
