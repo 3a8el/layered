@@ -24,7 +24,7 @@ change, and is it live?" summary.
   `backend/app/Models/Product.php`, `ProductController.php`, `ProductForm.php`)
 - Cache-buster bumped to `?v=2026122801` on all pages.
 - **Deploy needs:** `php artisan migrate --force`, then `config:cache` + `route:cache`.
-- Deployed: no
+- Deployed: yes, 2026-12-28 (frontend + backend + migration, commit 32e36dd)
 
 ## 2026-11-29 — Mohammad Alakel (orders feed for the owner's tracker)
 - New private `GET /api/orders-feed` lists recent website orders in the format
