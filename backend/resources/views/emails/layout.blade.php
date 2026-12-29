@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,10 @@
 {{-- Montserrat shows in mail apps that load web fonts (Apple Mail); the others use their own font. --}}
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+@if (app()->isLocale('ar'))
+@@font-face { font-family: 'Montserrat'; font-weight: 400 500; src: url('{{ rtrim(config('app.frontend_url'), '/') }}/fonts/Zain-Arabic-Regular.woff2') format('woff2'); unicode-range: U+0600-06FF; }
+@@font-face { font-family: 'Montserrat'; font-weight: 600 900; src: url('{{ rtrim(config('app.frontend_url'), '/') }}/fonts/Zain-Arabic-Bold.woff2') format('woff2'); unicode-range: U+0600-06FF; }
+@endif
 /* 600px on computers, the full screen on phones */
 @@media (max-width: 640px) { .card { width: 100% !important; } }
 </style>
@@ -43,9 +47,9 @@
 </tr>
 <tr>
 <td style="font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:13px; padding-bottom:20px;">
-<a href="mailto:hello@layered-eg.com" style="color:#FEF7E8; text-decoration:underline;">Email Us</a>
+<a href="mailto:hello@layered-eg.com" style="color:#FEF7E8; text-decoration:underline;">{{ __('Email Us') }}</a>
 &nbsp;&middot;&nbsp;
-<a href="https://www.instagram.com/layered_eg" style="color:#FEF7E8; text-decoration:underline;">Slide into our DMs</a>
+<a href="https://www.instagram.com/layered_eg" style="color:#FEF7E8; text-decoration:underline;">{{ __('Slide into our DMs') }}</a>
 </td>
 </tr>
 <tr>
@@ -55,9 +59,9 @@
 </tr>
 <tr>
 <td style="font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:13px; padding-bottom:20px;">
-<a href="https://www.instagram.com/layered_eg" style="color:#FEF7E8; text-decoration:underline;">Instagram</a>
+<a href="https://www.instagram.com/layered_eg" style="color:#FEF7E8; text-decoration:underline;">{{ __('Instagram') }}</a>
 &nbsp;&middot;&nbsp;
-<a href="https://www.tiktok.com/@layered_eg" style="color:#FEF7E8; text-decoration:underline;">TikTok</a>
+<a href="https://www.tiktok.com/@layered_eg" style="color:#FEF7E8; text-decoration:underline;">{{ __('TikTok') }}</a>
 </td>
 </tr>
 <tr>
@@ -67,14 +71,14 @@
 </tr>
 <tr>
 <td style="font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:rgba(254,247,232,0.8); font-size:13px; line-height:1.6; padding-bottom:20px;">
-Made fresh per order.<br>
-Next-day delivery &bull; Last order at 9:00 PM
+{{ __('Made fresh per order.') }}<br>
+{{ __('Next-day delivery • Last order at 9:00 PM') }}
 </td>
 </tr>
 <tr>
 <td style="border-top:1px solid rgba(254,247,232,0.15); padding-top:16px; font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:rgba(254,247,232,0.6); font-size:12px; text-align:center;">
-Copyright &copy; {{ date('Y') }} Layered. All Rights Reserved.<br>
-Designed and developed with love by Layered's team ;)
+{{ __('Copyright © :year Layered. All Rights Reserved.', ['year' => date('Y')]) }}<br>
+{{ __('Designed and developed with love by Layered\'s team ;)') }}
 </td>
 </tr>
 </table>

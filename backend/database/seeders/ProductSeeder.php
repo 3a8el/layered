@@ -15,6 +15,8 @@ class ProductSeeder extends Seeder
         $products = [
             [
                 'slug' => 'creme',
+                'name_ar' => 'لييرد كريم',
+                'description_ar' => '<strong>كريمة هايشة وغنية</strong> في نفس الوقت، طبقات مع <strong>بسكوت ماما البيتي</strong>. صعب حد يقف عند أول معلقة.',
                 'name' => 'Layered Crème',
                 'price' => 850,
                 'image' => 'assets/images/layered-creme-tray.png',
@@ -27,6 +29,8 @@ class ProductSeeder extends Seeder
             ],
             [
                 'slug' => 'halawa',
+                'name_ar' => 'لييرد حلاوة',
+                'description_ar' => '<strong>الحلاوة عمايل إيدينا</strong>، في كريمة فيها لمسة قهوة لايقة عليها جدًا، مع <strong>بسكوت ماما البيتي</strong>، وفوقهم حلاوة شعر وفستق. طعم عارفينه من زمان، بس مختلف.',
                 'name' => 'Layered Halawa',
                 'price' => 870,
                 'image' => 'assets/images/layered-halawa.png',
@@ -38,6 +42,8 @@ class ProductSeeder extends Seeder
             ],
             [
                 'slug' => 'dulce',
+                'name_ar' => 'لييرد دولسي دي ليتشي',
+                'description_ar' => '<strong>كريمة دولسي دي ليتشي</strong> دهبية وغنية، فيها لمسة قهوة خفيفة، وفوقها مكسرات مكرملة. اسمها طويل، بس بتخلص بسرعة.',
                 'name' => 'Layered Dulce de Leche',
                 'price' => 930,
                 'image' => 'assets/images/layered-dolce-tray.png',
@@ -50,6 +56,8 @@ class ProductSeeder extends Seeder
             ],
             [
                 'slug' => 'pistachio',
+                'name_ar' => 'لييرد فستق',
+                'description_ar' => '<strong>كريمة فستق ناعمة</strong>، وفوقها شوكولاتة بيضا وفستق مجروش.',
                 'name' => 'Layered Pistachio',
                 'price' => 960,
                 'image' => 'assets/images/layered-pistachio.png',

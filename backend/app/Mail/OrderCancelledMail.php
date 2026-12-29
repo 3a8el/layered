@@ -22,21 +22,23 @@ class OrderCancelledMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Your Layered order {$this->order->order_number} is cancelled",
+            subject: __('Your Layered order :number is cancelled', ['number' => $this->order->orderNumberForText()]),
         );
     }
 
     public function content(): Content
     {
         $storefront = rtrim(config('app.frontend_url'), '/');
+        // Opens the site in the email's language.
+        $lang = app()->isLocale('ar') ? '?lang=ar' : '';
 
         return new Content(
             view: 'emails.order-cancelled',
             with: [
                 'order' => $this->order,
                 'firstName' => $this->order->firstName(),
-                'refundsUrl' => "{$storefront}/policies#refunds",
-                'menuUrl' => "{$storefront}/#menu",
+                'refundsUrl' => "{$storefront}/policies{$lang}#refunds",
+                'menuUrl' => "{$storefront}/{$lang}#menu",
             ],
         );
     }

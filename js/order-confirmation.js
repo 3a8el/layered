@@ -22,7 +22,7 @@ function initConfirmationPage() {
   document.getElementById('amountDueNow').textContent = formatPrice(amountDueNow);
   document.getElementById('orderTotalAmount').textContent = formatPrice(order.total);
 
-  const message = `Hi! Here's my payment receipt for order ${order.number}.`;
+  const message = translate(`Hi! Here's my payment receipt for order ${order.number}.`);
   document.getElementById('whatsappLink').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 

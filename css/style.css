@@ -42,6 +42,48 @@
   font-weight: 400; font-style: normal;
 }
 
+/* Arabic letters. The fonts above have none, so these join the same families
+   for Arabic characters only: every rule keeps working, and the files only
+   load when there's Arabic on the page. size-adjust makes them look the same
+   size as the English next to them. The weights have to match the English
+   ones exactly, or the browser treats them as separate fonts. */
+@font-face {
+  font-family: 'Brodaers';
+  src: url('../fonts/BalooBhaijaan2-Arabic.woff2') format('woff2');
+  font-weight: 400; font-display: swap; size-adjust: 104%;
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Brodaers';
+  src: url('../fonts/BalooBhaijaan2-Arabic.woff2') format('woff2');
+  font-weight: 700; font-display: swap; size-adjust: 104%;
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Sansilk';
+  src: url('../fonts/BalooBhaijaan2-Arabic.woff2') format('woff2');
+  font-weight: 400; font-display: swap; size-adjust: 100%;
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../fonts/Zain-Arabic-Regular.woff2') format('woff2');
+  font-weight: 400; font-display: swap; size-adjust: 110%;
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../fonts/Zain-Arabic-Regular.woff2') format('woff2');
+  font-weight: 500; font-display: swap; size-adjust: 110%;
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../fonts/Zain-Arabic-Bold.woff2') format('woff2');
+  font-weight: 700; font-display: swap; size-adjust: 110%;
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
 /* ─── TOKENS ──────────────────────────────────────────── */
 :root {
   --color-nav-bg:     #6E142A;
@@ -141,6 +183,21 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   border: var(--btn-border);
   border-radius: var(--btn-radius);
   z-index: 1;
+}
+
+/* ─── LANGUAGE BUTTON ─────────────────────────────────── */
+/* The logo stays centered: the cart button keeps the same room on its side
+   as the language button takes on the other. */
+.navbar__logo { margin-inline: auto; }
+.nav-btn--lang { margin-inline-start: 8px; }
+#cartBtn { margin-inline-start: calc(var(--btn-size) + 8px); }
+
+.nav-btn__lang {
+  font-family: 'Brodaers', sans-serif;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--color-bar);
 }
 
 /* ─── HAMBURGER ───────────────────────────────────────── */
@@ -4363,4 +4420,81 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   .profile__address-actions { width: 100%; }
 
   .profile__details-grid { grid-template-columns: 1fr; gap: 16px; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   ARABIC (right to left)
+   Set by js/i18n.js. Most of the layout is flex and grid and flips by
+   itself; this is only what doesn't.
+═══════════════════════════════════════════════════════ */
+/* Spacing between letters breaks joined Arabic ones apart. */
+[dir="rtl"] * { letter-spacing: 0 !important; }
+
+/* In right-to-left pages, anything poking out on the left can be scrolled to. */
+[dir="rtl"] body { overflow-x: clip; }
+
+[dir="rtl"] .hero__badge { right: auto; left: 7%; }
+[dir="rtl"] .hero__badge-line--bottom { margin-right: 0; }
+[dir="rtl"] .hero__badge-line { line-height: 1.15; }
+[dir="rtl"] .hero__badge-line--top,
+[dir="rtl"] .hero__badge-line--bottom { font-size: 21px; }
+[dir="rtl"] .hero__badge-line--mid { font-size: 27px; }
+
+/* The Arabic font has no slanted style. */
+[dir="rtl"] .footer__title-em,
+[dir="rtl"] .cart-item__price { font-style: normal; }
+
+/* The English title is tucked behind the card. Arabic reaches lower, so it
+   would be cut off. */
+[dir="rtl"] .story-values__title { margin-bottom: 8px; }
+
+[dir="rtl"] .form-select { background-position: left 18px center; }
+[dir="rtl"] .policy-layer__links a { direction: ltr; }
+
+[dir="rtl"] .menu-tab__text,
+[dir="rtl"] .cart-offer__pick,
+[dir="rtl"] .custom-select__trigger,
+[dir="rtl"] .custom-select__option,
+[dir="rtl"] .nav-menu-panel__profile,
+[dir="rtl"] .confirmation__qr { text-align: right; }
+
+[dir="rtl"] .nav-menu-panel { left: auto; right: 5%; }
+[dir="rtl"] .nav-menu-panel__link-text::after { transform-origin: right; }
+[dir="rtl"] .cart-panel { right: auto; left: 5%; }
+
+/* Emails and phone numbers read left to right, from the right edge. */
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="tel"] { direction: ltr; text-align: right; }
+
+[dir="rtl"] .form-date input[type="date"] {
+  padding-right: 20px;
+  padding-left: 48px;
+  background-position: left 16px center;
+}
+[dir="rtl"] .form-date input[type="date"]::-webkit-date-and-time-value { text-align: right; }
+
+[dir="rtl"] .checkout__payment-logo,
+[dir="rtl"] .confirmation__badge-arrow { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .confirmation__badge-arrow { transform: scaleX(-1); }
+[dir="rtl"] .confirmation__badge--link:hover .confirmation__badge-arrow { transform: scaleX(-1) translateX(3px); }
+[dir="rtl"] .qty-control__note { right: auto; left: 0; }
+[dir="rtl"] .policy-layer__list { padding-left: 0; padding-right: 20px; }
+
+/* These run on their own and are built left to right. */
+[dir="rtl"] .cart-panel__countdown,
+[dir="rtl"] .footer__marquee,
+[dir="rtl"] .story-ribbon__track { direction: ltr; }
+[dir="rtl"] .story-ribbon__text { direction: rtl; }
+
+@media (max-width: 768px) {
+  [dir="rtl"] .hero__badge { left: 4%; }
+  [dir="rtl"] .hero__badge-line--top,
+  [dir="rtl"] .hero__badge-line--bottom { font-size: 11.5px; }
+  [dir="rtl"] .hero__badge-line--mid { font-size: 15px; }
+  [dir="rtl"] .cart-panel { right: 4%; left: 4%; }
+}
+
+@media (max-width: 1279px) {
+  /* Keeps the text off the torn edge, now that it starts on that side. */
+  [dir="rtl"] .faq__card--2 .faq__card-content { left: calc(162 * var(--u)); }
 }

@@ -9,6 +9,42 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-12-29 — Yara (the site in Arabic, right to left; 7 areas removed)
+- **Goes on top of the 2026-12-28 entries below, so merge those first.**
+- **Arabic version of the whole storefront**, with a "عربي" / "EN" button next to
+  the menu button. The choice is remembered. Links can set it: `/?lang=ar`.
+  English stays the default.
+- How it works: the pages stay written once, in English, and `js/i18n.js` (in
+  every page's `<head>`) swaps each text for its Arabic from `js/i18n-ar.js`,
+  including what other scripts add later. **If you change an English text, change
+  its key there too**, or it shows in English on the Arabic site. Texts with
+  numbers, dates or prices are patterns in `js/i18n.js`. The wording was approved
+  by Yara line by line.
+- Layout: `<html dir="rtl">`, with the exceptions under "ARABIC" at the end of
+  `css/style.css`. The menu panel and cart panel swap sides
+  (`js/nav-menu.js`, `js/cart-panel.js`). The cart button keeps extra room beside
+  it so the logo stays centered with the new button (`js/nav.js`).
+- Fonts, both free to use (OFL) and hosted by us: Baloo Bhaijaan 2 for titles,
+  Zain for text. They're added to the existing 'Brodaers', 'Sansilk' and
+  'Montserrat' families for Arabic letters only.
+- **Dashboard, Products: "Name in Arabic" and "Description in Arabic".** Empty =
+  the English. Allergens are translated from the English field by themselves.
+  `GET /api/products` has new `nameAr` and `descriptionAr` fields.
+- **Order emails are in the customer's language.** `POST /api/orders` takes an
+  optional `locale` (`en`/`ar`), saved on the order. Arabic texts are in
+  `backend/lang/ar.json`, dates and times in `app/Support/Arabic.php`, and titles
+  are pictures (`assets/images/email/title-ar-*.png`). The shop's own alert and
+  the orders feed stay in English.
+- Checkout: Anfoushi, Attarin, Bacos, Bahary, Mansheya, Raml Station and Ras El
+  Tin are no longer in the list, by choice. 25 areas are left.
+- **New migration** `2026_12_29_170000_add_arabic_to_products_and_orders`: adds
+  the columns and fills in the Arabic for the 8 current products. It finds them by
+  slug, so it needs the `dulce` rename from 2026-12-28 to have run. No new `.env` keys.
+- New tests: `backend/tests/Feature/ArabicTest.php`.
+- Cache-buster bumped to `?v=2026122901` on all pages.
+- Not checked: real mail apps, a real iPhone.
+- Deployed: automatic on merge
+
 ## 2026-12-28 — Yara (full round on the site: emails, areas, refunds page, fixes)
 - **Slugs: `dolce` → `dulce`, `mini-dolce` → `mini-dulce`.** Old links and
   saved carts still work (`RENAMED_PRODUCTS` in `js/cart.js`). The orders feed

@@ -42,6 +42,7 @@ class OrderController extends Controller
             'delivery_time_slot' => ['required', 'string'],
             'payment_method' => ['required', 'string', 'in:instapay'],
             'wants_updates' => ['nullable', 'boolean'],
+            'locale' => ['nullable', 'string', 'in:en,ar'],
         ]);
 
         $data['email'] = strtolower(trim($data['email']));
@@ -99,6 +100,7 @@ class OrderController extends Controller
                 'total' => $total,
                 'payment_method' => $data['payment_method'],
                 'status' => 'preparing',
+                'locale' => $data['locale'] ?? 'en',
             ]);
 
             foreach ($data['items'] as $item) {
@@ -119,7 +121,7 @@ class OrderController extends Controller
         // A failed send shouldn't fail the order itself -- the order is
         // already placed and paid for, the email is just a nice-to-have.
         try {
-            Mail::to($order->delivery_email)->send(new OrderConfirmationMail($order));
+            Mail::to($order->delivery_email)->locale($order->locale)->send(new OrderConfirmationMail($order));
         } catch (\Throwable $e) {
             report($e);
         }

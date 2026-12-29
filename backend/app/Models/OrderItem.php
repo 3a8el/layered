@@ -45,6 +45,12 @@ class OrderItem extends Model
         });
     }
 
+    /** The product's name for the customer, in the language of the email. */
+    public function displayName(): string
+    {
+        return app()->isLocale('ar') ? ($this->product?->name_ar ?: $this->product_name) : $this->product_name;
+    }
+
     /**
      * @return BelongsTo<Order, $this>
      */

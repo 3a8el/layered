@@ -185,6 +185,26 @@ function initFooterEntrance() {
   }
 }
 
+/* ─── LANGUAGE BUTTON ───────────────────────────────────
+   Next to the menu button on every page: "عربي", or "EN" in Arabic. */
+function addLanguageButton(menuBtn) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'nav-btn nav-btn--lang';
+  btn.lang = IS_AR ? 'en' : 'ar';
+  btn.setAttribute('aria-label', IS_AR ? 'Switch to English' : 'الموقع بالعربي');
+  btn.innerHTML = `
+    <div class="nav-btn__face"><span class="nav-btn__lang">${IS_AR ? 'EN' : 'عربي'}</span></div>
+    <div class="nav-btn__base"></div>
+  `;
+  btn.addEventListener('click', switchLanguage);
+  menuBtn.after(btn);
+
+  const face = btn.querySelector('.nav-btn__face');
+  gsap.set(face, { y: REST });
+  attachPress(btn, face);
+}
+
 /* ─── NAVBAR INIT ─────────────────────────────────────── */
 function initNavbar() {
   const navbar    = document.getElementById('navbar');
@@ -199,6 +219,7 @@ function initNavbar() {
 
   attachPress(menuBtn, menuFace);
   attachPress(cartBtn, cartFace);
+  addLanguageButton(menuBtn);
 
   // Checkout and the pages after it have no cart panel of their own.
   if (!document.getElementById('cartPanel')) {

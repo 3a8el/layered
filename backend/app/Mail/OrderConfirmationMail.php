@@ -21,7 +21,7 @@ class OrderConfirmationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Almost There! Order {$this->order->order_number}",
+            subject: __('Almost There! Order :number', ['number' => $this->order->orderNumberForText()]),
         );
     }
 
@@ -34,7 +34,7 @@ class OrderConfirmationMail extends Mailable
                 'amountDueNow' => (int) round($this->order->total * 0.5),
                 'instapayLink' => 'https://ipn.eg/S/layered/instapay/1TIVRw',
                 'whatsappLink' => 'https://wa.me/201041988383?text='.rawurlencode(
-                    "Hi! Here's my payment receipt for order {$this->order->order_number}."
+                    __('Hi! Here\'s my payment receipt for order :number.', ['number' => $this->order->orderNumberForText()])
                 ),
                 // Customer accounts are switched off on the storefront for
                 // now, so there's no profile page to link to. Set this back

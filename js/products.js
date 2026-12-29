@@ -21,6 +21,7 @@ function getProducts() {
   if (!productsRequest) {
     productsRequest = fetch(`${API_BASE}/products`).then(res => res.json()).then(products => {
       products.forEach(p => { stockLeft[p.id] = p.stock ?? null; });
+      rememberArabicNames(products);
       return products;
     });
     productsRequest.catch(() => { productsRequest = null; });
@@ -47,6 +48,7 @@ function findTrayOf(mini, products) {
 }
 
 function formatShortDate(date) {
+  if (IS_AR) return `${date.getDate()} ${AR_MONTHS[date.getMonth()]}`;
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
@@ -121,7 +123,7 @@ function createMenuItem(product) {
 
         <div class="menu-item__info">
           <h3 class="menu-item__name">${product.name}</h3>
-          <p class="menu-item__desc">${product.description}</p>
+          <p class="menu-item__desc">${productDescription(product)}</p>
         </div>
 
         <div class="menu-item__tags">
@@ -286,7 +288,7 @@ function formatNearDate(date) {
   weekAhead.setHours(0, 0, 0, 0);
   weekAhead.setDate(weekAhead.getDate() + 7);
   return date < weekAhead
-    ? date.toLocaleDateString('en-US', { weekday: 'long' })
+    ? (IS_AR ? AR_DAYS[date.getDay()] : date.toLocaleDateString('en-US', { weekday: 'long' }))
     : formatShortDate(date);
 }
 

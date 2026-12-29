@@ -56,6 +56,10 @@ class ProductForm
             ->components([
                 TextInput::make('name')
                     ->required(),
+                TextInput::make('name_ar')
+                    ->label('Name in Arabic')
+                    ->extraInputAttributes(['dir' => 'rtl'])
+                    ->helperText('Shown on the Arabic website. Empty = the English name.'),
                 TextInput::make('slug')
                     ->required()
                     ->unique(ignoreRecord: true)
@@ -103,7 +107,13 @@ class ProductForm
                     ->required()
                     ->columnSpanFull()
                     ->helperText('HTML allowed — matches the storefront\'s existing product copy (e.g. <strong>).'),
-                TextInput::make('allergens'),
+                Textarea::make('description_ar')
+                    ->label('Description in Arabic')
+                    ->extraInputAttributes(['dir' => 'rtl'])
+                    ->columnSpanFull()
+                    ->helperText('Shown on the Arabic website. Empty = the English description.'),
+                TextInput::make('allergens')
+                    ->helperText('In English, separated by commas. The Arabic website translates it by itself.'),
                 TextInput::make('servings')
                     ->required(),
                 TextInput::make('days_in_advance')

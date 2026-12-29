@@ -46,7 +46,7 @@ function renderProductHero(product, sizes) {
     <div class="product-hero__info">
       <h1 class="product-hero__name">${product.name}</h1>
       ${hasSwitch ? createSizeSwitch(product, sizes) : ''}
-      <p class="product-hero__desc">${product.description}</p>
+      <p class="product-hero__desc">${productDescription(product)}</p>
       <p class="product-hero__allergens">Allergens: ${product.allergens}.</p>
 
       <div class="menu-item__tags">

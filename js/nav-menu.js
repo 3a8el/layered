@@ -49,12 +49,13 @@ function initNavMenuPanel() {
 
   const position = () => {
     panel.style.top = `${getFlyoutTop()}px`;
-    panel.style.left = `${getFlyoutLeft()}px`;
+    if (IS_AR) panel.style.right = `${getFlyoutRight()}px`; // the menu is on the right in Arabic
+    else panel.style.left = `${getFlyoutLeft()}px`;
   };
   position();
   window.addEventListener('resize', position);
 
-  gsap.set(panel, { scale: 0.3, opacity: 0, transformOrigin: 'top left' });
+  gsap.set(panel, { scale: 0.3, opacity: 0, transformOrigin: IS_AR ? 'top right' : 'top left' });
 
   // Links stretch to the panel's full width (default flex-column
   // align-items:stretch) but their icon+text content is left-aligned --
@@ -75,7 +76,7 @@ function initNavMenuPanel() {
 
     const items = getSpringboardItems();
     const links = panel.querySelectorAll('.nav-menu-panel__link');
-    gsap.set(links, { transformOrigin: 'left center' });
+    gsap.set(links, { transformOrigin: IS_AR ? 'right center' : 'left center' });
     gsap.set(items, { scale: 0.5, opacity: 0 });
 
     gsap.timeline()

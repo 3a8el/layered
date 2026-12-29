@@ -16,7 +16,7 @@ use Throwable;
     'delivery_name', 'delivery_full_address', 'delivery_neighborhood', 'delivery_phone', 'delivery_email',
     'delivery_date', 'delivery_time_slot',
     'subtotal', 'shipping_fee', 'total',
-    'payment_method', 'status',
+    'payment_method', 'status', 'locale',
 ])]
 class Order extends Model
 {
@@ -54,6 +54,12 @@ class Order extends Model
         });
     }
 
+    /** "#LYR-112001", without the # in Arabic, where it jumps to the wrong side. */
+    public function orderNumberForText(): string
+    {
+        return app()->isLocale('ar') ? ltrim($this->order_number, '#') : $this->order_number;
+    }
+
     /** The name typed at checkout, not the one saved for that email address. */
     public function firstName(): string
     {
@@ -68,7 +74,7 @@ class Order extends Model
         }
 
         try {
-            Mail::to($this->delivery_email)->send(new OrderCancelledMail($this->loadMissing('items')));
+            Mail::to($this->delivery_email)->locale($this->locale ?: 'en')->send(new OrderCancelledMail($this->loadMissing('items')));
         } catch (Throwable $e) {
             report($e);
         }

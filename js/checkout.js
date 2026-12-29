@@ -233,6 +233,7 @@ function wireCheckoutForm() {
         delivery_time_slot: document.getElementById('deliveryTime').value,
         wants_updates: document.getElementById('wantsUpdates').checked,
         payment_method: form.querySelector('input[name="payment"]:checked').value,
+        locale: LANG, // the language of the customer's emails
       };
 
       const order = await apiFetch('/orders', {

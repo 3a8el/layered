@@ -39,7 +39,7 @@ function updateCartCountdown() {
     const hh = Math.floor(totalSeconds / 3600);
     const mm = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
     const ss = String(totalSeconds % 60).padStart(2, '0');
-    countdownEl.textContent = `${hh}h : ${mm}m : ${ss}s`;
+    countdownEl.textContent = IS_AR ? `${String(hh).padStart(2, '0')} : ${mm} : ${ss}` : `${hh}h : ${mm}m : ${ss}s`;
     subEl.textContent = `Order by ${cutoffLabel} tonight for tomorrow's delivery.`;
 
     const isClosingSoon = diff < CLOSING_SOON_MS;
@@ -209,7 +209,9 @@ function positionCartPanel() {
   // Below 768px the panel stretches edge-to-edge via CSS (left+right+width:auto);
   // an inline "right" here would fight that, so only align it to the navbar
   // above that breakpoint, where the panel has its own fixed width instead.
-  panel.style.right = window.innerWidth > 768 ? `${getFlyoutRight()}px` : '';
+  // The cart is on the left in Arabic.
+  if (IS_AR) panel.style.left = window.innerWidth > 768 ? `${getFlyoutLeft()}px` : '';
+  else panel.style.right = window.innerWidth > 768 ? `${getFlyoutRight()}px` : '';
 }
 
 /* Each block (header, items/empty-message, timer, footer) starts tiny and

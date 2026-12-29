@@ -24,11 +24,13 @@ class ProductController extends Controller
         return [
             'id' => $product->slug,
             'name' => $product->name,
+            'nameAr' => $product->name_ar,
             'size' => $product->size ?? 'full',
             'price' => $product->price,
             'image' => Product::resolveImageUrl($product->image),
             'images' => collect($product->images ?? [])->map(Product::resolveImageUrl(...))->all(),
             'description' => $product->description,
+            'descriptionAr' => $product->description_ar,
             'allergens' => $product->allergens,
             'daysInAdvance' => $product->days_in_advance,
             'lastOrderTime' => $product->last_order_time,
