@@ -9,6 +9,17 @@ change, and is it live?" summary.
 
 ## Entries
 
+## 2026-12-30 — Mohammad Alakel (site language follows the device; switch on phones)
+- **First visit opens in the device's language**: Arabic if Arabic is the phone's
+  or computer's first language, English otherwise. Choosing a language (the
+  button, or `?lang=` in a link) is remembered and wins from then on (`js/i18n.js`).
+- **Phones**: the "عربي" / "EN" header button is hidden, and the switch is the
+  last link in the menu panel instead. **Every screen**: a switch in the footer
+  next to Refunds and Privacy. Both are added by `js/nav.js`, so the pages'
+  HTML is unchanged (`css/style.css`).
+- Cache-buster bumped to `2026123001` on every page.
+- Deployed: automatic on merge
+
 ## 2026-12-29 — Yara (the site in Arabic, right to left; 7 areas removed)
 - **Goes on top of the 2026-12-28 entries below, so merge those first.**
 - **Arabic version of the whole storefront**, with a "عربي" / "EN" button next to

@@ -205,6 +205,40 @@ function addLanguageButton(menuBtn) {
   attachPress(btn, face);
 }
 
+/* On phones the header has no room for that button, so the switch is a link
+   in the menu panel instead (shown on phones only, see css). The footer has
+   one on every screen. data-ar keeps the label from being translated. */
+function addLanguageLinks() {
+  const label = IS_AR ? 'English' : 'عربي';
+  const lang = IS_AR ? 'en' : 'ar';
+
+  const links = document.querySelector('.nav-menu-panel__links');
+  if (links) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'nav-menu-panel__link nav-menu-panel__link--lang';
+    item.lang = lang;
+    item.innerHTML = `
+      <img src="assets/icons/flower.svg" alt="" class="nav-menu-panel__icon" />
+      <span class="nav-menu-panel__link-text" data-ar="${label}">${label}</span>
+    `;
+    item.addEventListener('click', switchLanguage);
+    links.appendChild(item);
+  }
+
+  const legal = document.querySelector('.footer__legal');
+  if (legal) {
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.className = 'footer__lang';
+    link.lang = lang;
+    link.dataset.ar = label;
+    link.textContent = label;
+    link.addEventListener('click', switchLanguage);
+    legal.appendChild(link);
+  }
+}
+
 /* ─── NAVBAR INIT ─────────────────────────────────────── */
 function initNavbar() {
   const navbar    = document.getElementById('navbar');
@@ -220,6 +254,7 @@ function initNavbar() {
   attachPress(menuBtn, menuFace);
   attachPress(cartBtn, cartFace);
   addLanguageButton(menuBtn);
+  addLanguageLinks();
 
   // Checkout and the pages after it have no cart panel of their own.
   if (!document.getElementById('cartPanel')) {

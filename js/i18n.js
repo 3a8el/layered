@@ -18,13 +18,18 @@
 const LANG_KEY = 'layered_lang';
 const PRODUCT_NAMES_KEY = 'layered_names_ar';
 
+/* Until a visitor picks a language (the button, or ?lang= in a link), the site
+   follows their device: Arabic if it's their first language, else English. */
+const DEVICE_LANG = /^ar\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'ar' : 'en';
+
 const LANG = (() => {
   const asked = new URLSearchParams(window.location.search).get('lang');
   try {
     if (asked === 'ar' || asked === 'en') localStorage.setItem(LANG_KEY, asked);
-    return localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : 'en';
+    const chosen = localStorage.getItem(LANG_KEY);
+    return chosen === 'ar' || chosen === 'en' ? chosen : DEVICE_LANG;
   } catch (e) {
-    return asked === 'ar' ? 'ar' : 'en'; // private mode
+    return asked === 'ar' || asked === 'en' ? asked : DEVICE_LANG; // private mode
   }
 })();
 const IS_AR = LANG === 'ar';

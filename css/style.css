@@ -200,6 +200,22 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   color: var(--color-bar);
 }
 
+/* On phones the switch moves into the menu panel (js/nav.js), so the header
+   is just menu, logo, cart. */
+.nav-menu-panel__link.nav-menu-panel__link--lang { display: none; }
+@media (max-width: 768px) {
+  .nav-btn--lang { display: none; }
+  #cartBtn { margin-inline-start: 0; }
+  .nav-menu-panel__link.nav-menu-panel__link--lang {
+    display: flex;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: start;
+  }
+}
+
 /* ─── HAMBURGER ───────────────────────────────────────── */
 .hamburger {
   display: flex;
@@ -1037,8 +1053,18 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   gap: 20px;
 }
 
+/* The language switch sits with Refunds and Privacy (added by js/nav.js). */
+.footer__lang {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .footer__copy,
 .footer__legal a,
+.footer__lang,
 .footer__credit {
   font-family: 'Montserrat', sans-serif;
   font-weight: 400;
