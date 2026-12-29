@@ -2,8 +2,8 @@
    LAYERED — product.js
    Single product page: reads ?id= from the URL, renders
    the product hero + related products, wires the tabs.
-   A flavor with a mini gets a size switch in the hero.
-   Reuses getProducts()/createMenuItem()/createSizeSwitch()/wireQtyButtons()/
+   Trays and minis each have their own page; sizes are chosen in the menu tabs.
+   Reuses getProducts()/createMenuItem()/wireQtyButtons()/
    revealMenuItems()/wireMenuItemLinks() from products.js.
 ═══════════════════════════════════════════════════════ */
 
@@ -12,7 +12,7 @@ function getProductIdFromUrl() {
   return RENAMED_PRODUCTS[id] || id;
 }
 
-function renderProductHero(product, sizes) {
+function renderProductHero(product) {
   // Each size goes by its own name ("Mini Halawa"), same as its menu card.
   document.title = `Layered — ${product.name}`;
   document.getElementById('breadcrumbCurrent').textContent = product.name;
@@ -25,7 +25,6 @@ function renderProductHero(product, sizes) {
   const galleryImages = isMiniProduct(product)
     ? [product.image]
     : [product.image, ...(product.images || [])].slice(0, 2);
-  const hasSwitch = Boolean(sizes.full && sizes.mini);
 
   hero.innerHTML = `
     <div class="product-hero__media">
@@ -45,7 +44,6 @@ function renderProductHero(product, sizes) {
     </div>
     <div class="product-hero__info">
       <h1 class="product-hero__name">${product.name}</h1>
-      ${hasSwitch ? createSizeSwitch(product, sizes) : ''}
       <p class="product-hero__desc">${productDescription(product)}</p>
       <p class="product-hero__allergens">Allergens: ${product.allergens}.</p>
 
@@ -58,11 +56,10 @@ function renderProductHero(product, sizes) {
           <img src="assets/icons/clock-icon.svg" alt="" class="tag__icon" />
           Last Order ${product.lastOrderTime}
         </span>
-        ${hasSwitch ? '' : `
         <span class="tag">
           <img src="assets/icons/serving-icon.svg" alt="" class="tag__icon" />
           ${product.servings}
-        </span>`}
+        </span>
       </div>
 
       <div class="product-hero__footer">
@@ -197,44 +194,18 @@ function revealProductPage() {
   });
 }
 
-/* Draws everything that depends on the size. Runs on load and again on
-   every switch; the tabs keep whichever one is open. */
-function showProduct(product, sizes, products) {
-  const hero = document.getElementById('productHero');
-  const grid = document.getElementById('relatedGrid');
-
-  renderProductHero(product, sizes);
-  renderRelatedProducts(products, product);
-  const size = isMiniProduct(product) ? 'mini' : 'full';
-  showSizeCopy(size);
-  rememberMenuSize(size); // "Menu" then opens on the same size's tab
-  wireQtyButtons(hero);
-  wireQtyButtons(grid);
-
-  hero.querySelectorAll('.size-switch__btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const next = sizes[btn.dataset.size];
-      if (next === product) return;
-      showProduct(next, sizes, products);
-      // Keeps the chosen size on refresh, back and shared links.
-      history.replaceState(null, '', `?id=${next.id}`);
-      hero.querySelector(`.size-switch__btn[data-size="${btn.dataset.size}"]`).focus({ preventScroll: true });
-      window.umami?.track('switch_size', { product: next.name, size: btn.dataset.size });
-      ScrollTrigger.refresh();
-    });
-  });
-}
-
 async function initProductPage() {
   const id = getProductIdFromUrl();
   const products = await getProducts();
   const product = products.find(p => p.id === id) || products[0];
 
-  const sizes = isMiniProduct(product)
-    ? { full: findTrayOf(product, products), mini: product }
-    : { full: product, mini: findMiniOf(product, products) };
-
-  showProduct(product, sizes, products);
+  renderProductHero(product);
+  renderRelatedProducts(products, product);
+  const size = isMiniProduct(product) ? 'mini' : 'full';
+  showSizeCopy(size);
+  rememberMenuSize(size); // "Menu" then opens on the same size's tab
+  wireQtyButtons(document.getElementById('productHero'));
+  wireQtyButtons(document.getElementById('relatedGrid'));
   wireTabs();
 
   revealMenuItems();

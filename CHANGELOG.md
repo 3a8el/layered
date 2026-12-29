@@ -35,13 +35,16 @@ change, and is it live?" summary.
   `backend/lang/ar.json`, dates and times in `app/Support/Arabic.php`, and titles
   are pictures (`assets/images/email/title-ar-*.png`). The shop's own alert and
   the orders feed stay in English.
+- **Product page: the size switch is gone.** The tabs in the menu are now the only
+  place to choose a size. The page shows the servings as a tag again.
+  (`js/product.js`, `js/products.js`, `css/style.css`)
 - Checkout: Anfoushi, Attarin, Bacos, Bahary, Mansheya, Raml Station and Ras El
   Tin are no longer in the list, by choice. 25 areas are left.
 - **New migration** `2026_12_29_170000_add_arabic_to_products_and_orders`: adds
   the columns and fills in the Arabic for the 8 current products. It finds them by
   slug, so it needs the `dulce` rename from 2026-12-28 to have run. No new `.env` keys.
 - New tests: `backend/tests/Feature/ArabicTest.php`.
-- Cache-buster bumped to `?v=2026122901` on all pages.
+- Cache-buster bumped to `?v=2026122902` on all pages.
 - Not checked: real mail apps, a real iPhone.
 - Deployed: automatic on merge
 

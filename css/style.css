@@ -1307,86 +1307,8 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   }
 }
 
-/* ─── SIZE SWITCH (The Full Table / The Mini) ──────────── */
-.size-switch {
-  display: inline-flex;
-  align-self: flex-start;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 16px;
-  background: #6E142A;
-}
-
-/* The chosen size is a raised pink key; the other one sits flat, 4px lower. */
-.size-switch__btn {
-  display: flex;
-  padding: 4px 0 0;
-  border: none;
-  border-radius: 12px;
-  background: none;
-  color: #FCDBDC;
-  cursor: pointer;
-}
-
-.size-switch__btn.is-active {
-  padding: 0 0 4px;
-  background: #F48486;
-  color: #6E142A;
-}
-
-.size-switch__btn:focus-visible {
-  outline: 2px solid #FBE8BA;
-  outline-offset: 2px;
-}
-
-.size-switch__face {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 36px;
-  padding: 8px 16px;
-  border-radius: 12px;
-  transition: background 0.2s ease;
-}
-
-.size-switch__btn:not(.is-active):hover .size-switch__face { background: rgba(252, 219, 220, 0.12); }
-.size-switch__btn.is-active .size-switch__face { background: #FCDBDC; }
-
-.size-switch__label {
-  font-family: 'Brodaers', sans-serif;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 20px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.size-switch__servings {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 600;
-  font-size: 12px;
-  line-height: 20px;
-  white-space: nowrap;
-}
-
-/* The description is pulled up under the name; not when the switch is between. */
-.size-switch + .product-hero__desc { margin-top: 0; }
-
-@media (max-width: 768px) {
-  .size-switch { display: flex; align-self: stretch; }
-  .size-switch__btn { flex: 1; }
-  .size-switch__face {
-    flex-direction: column;
-    gap: 0;
-    min-height: 48px;
-    padding: 4px 8px;
-  }
-}
-
 /* Tablets: a smaller photo with its thumbnails underneath, so the name, the
-   switch and the + button stay inside the card. */
+   tags and the + button stay inside the card. */
 @media (min-width: 769px) and (max-width: 1023px) {
   .product-hero__media {
     flex-direction: column;
@@ -1405,10 +1327,6 @@ button { cursor: pointer; background: none; border: none; padding: 0; }
   .product-hero__thumbs { order: 2; flex-direction: row; }
   .product-hero__info { min-width: 0; }
   .product-hero__info .menu-item__tags { flex-wrap: wrap; }
-
-  .size-switch { display: flex; align-self: stretch; }
-  .size-switch__btn { flex: 1; }
-  .size-switch__face { flex-direction: column; gap: 0; padding: 4px 8px; }
 }
 
 /* ─── TABS ─────────────────────────────────────────────── */

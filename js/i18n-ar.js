@@ -25,7 +25,6 @@ const AR_TEXT = {
   "The Full Table": "السفرة كلها",
   "serves 6-8": "تكفي 6-8",
   "The Minis": "الميني",
-  "The Mini": "الميني",
   "just for you": "ليك لوحدك",
   "· coming soon": "· قريب",
   "The Minis are coming soon — stay tuned!": "الميني جاية قريب. خليكم معانا!",

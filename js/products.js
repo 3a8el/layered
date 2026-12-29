@@ -32,19 +32,9 @@ function getProducts() {
 /* ─── SIZES ───────────────────────────────────────────────
    Each flavor is two products: the tray ("halawa") and its mini
    ("mini-halawa"). The mini's slug is the tray's slug with "mini-" in
-   front; that's what pairs them for the size switch. */
-const MINI_PREFIX = 'mini-';
-
+   front. */
 function isMiniProduct(product) {
   return product.size === 'mini';
-}
-
-function findMiniOf(tray, products) {
-  return products.find(p => isMiniProduct(p) && p.id === MINI_PREFIX + tray.id);
-}
-
-function findTrayOf(mini, products) {
-  return products.find(p => !isMiniProduct(p) && MINI_PREFIX + p.id === mini.id);
 }
 
 function formatShortDate(date) {
@@ -79,28 +69,6 @@ function createQtyControl(product) {
         <div class="qty-btn__face"><span class="qty-icon qty-icon--plus"></span></div>
         <div class="qty-btn__base"></div>
       </button>
-    </div>
-  `;
-}
-
-/* ─── SIZE SWITCH (The Full Table / The Mini) ───────────
-   Used in the product page's hero. The menu has tabs instead. */
-function createSizeSwitch(product, sizes) {
-  const option = (size, label) => {
-    const active = sizes[size] === product;
-    return `
-      <button type="button" class="size-switch__btn${active ? ' is-active' : ''}" data-size="${size}" aria-pressed="${active}">
-        <span class="size-switch__face">
-          <span class="size-switch__label">${label}</span>
-          <span class="size-switch__servings">${sizes[size].servings}</span>
-        </span>
-      </button>
-    `;
-  };
-  return `
-    <div class="size-switch" role="group" aria-label="Size">
-      ${option('full', 'The Full Table')}
-      ${option('mini', 'The Mini')}
     </div>
   `;
 }
